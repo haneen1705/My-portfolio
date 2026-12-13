@@ -32,8 +32,8 @@ type Discipline = {
 const PHOTOS = {
   talk: {
     src: "/assets/about/about-talk.webp",
-    width: 597,
-    height: 1189,
+    width: 1071,
+    height: 1800,
     alt: "Haneen speaking at The Product Circles meetup",
   },
   behance: {
@@ -44,25 +44,25 @@ const PHOTOS = {
   },
   sea: {
     src: "/assets/about/about-sea.webp",
-    width: 936,
-    height: 1800,
+    width: 769,
+    height: 1556,
     alt: "Haneen smiling by the sea at night",
   },
   ginger: {
     src: "/assets/about/about-ginger.webp",
-    width: 1002,
-    height: 1800,
+    width: 925,
+    height: 1660,
     alt: "Haneen holding a fluffy ginger cat",
   },
   bench: {
     src: "/assets/about/about-bench.webp",
-    width: 1146,
-    height: 1800,
+    width: 1241,
+    height: 1744,
     alt: "Haneen on a sunny bench with a ginger and white cat asleep on her lap",
   },
   laptop: {
     src: "/assets/about/about-laptop.webp",
-    width: 628,
+    width: 617,
     height: 971,
     alt: "Haneen holding up a laptop showing MentorLink, her hackathon project",
   },
