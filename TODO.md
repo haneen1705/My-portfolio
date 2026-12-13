@@ -18,7 +18,7 @@ Verified desktop navigation is About / Work / Contact and the mobile menu is Hom
 
 - [x] Bring the Projects section's background in line with the rest of the page.
 
-The deck used its own darker, green-tinted background (#121311 with a radial glow), which read as a separate band. It now uses the page background (`var(--background)`, #191918) with the same 1px `#ffffff20` hairline that separates the footer. Cards keep their own border and shadow, so they still stand out. Verified with before/after screenshots at 1440×1000 and 390×844. Production build passes.
+The deck used its own darker, green-tinted background (#121311 with a radial glow), which read as a separate band. It now uses the page background (`var(--background)`, #191918) with no divider line between About and Projects. Cards keep their own border and shadow, so they still stand out. Verified with before/after screenshots at 1440×1000 and 390×844. Production build passes.
 
 - [x] Show an "Open" cursor when hovering the front project card.
 

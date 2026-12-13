@@ -1166,10 +1166,8 @@ main {
   position: relative;
   padding: 104px 0 128px;
   overflow: clip;
-  /* Same page background as the other sections; a hairline marks the break,
-     as it does above the footer. */
+  /* Same page background as the other sections, with no divider. */
   background: var(--background);
-  border-top: 1px solid #ffffff20;
 }
 .deck-head {
   position: relative;
