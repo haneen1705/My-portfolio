@@ -1241,7 +1241,8 @@ main {
   transform: translate(-50%, -50%) translateX(calc(var(--d) * var(--deck-step)))
     translateZ(calc(var(--abs) * -1 * var(--deck-depth)))
     rotateY(calc(var(--d) * -1 * var(--deck-angle)))
-    scale(calc(1 - var(--abs) * var(--deck-shrink)));
+    scale(calc(1 - var(--abs) * var(--deck-shrink)))
+    rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   opacity: calc(1 - var(--abs) * 0.3);
   filter: brightness(calc(1 - var(--abs) * 0.32));
   transition:
@@ -1258,7 +1259,7 @@ main {
 .deck-card.is-active {
   opacity: 1;
   filter: none;
-  /* A lime "Open" pill, centred on the pointer, says the card opens the case
+  /* A white-outlined "Open" pill, centred on the pointer, says the card opens the case
      study. Touch screens never show it. */
   cursor:
     url("/assets/open-cursor.svg") 46 18,
@@ -1266,6 +1267,43 @@ main {
 }
 .deck-stage.is-dragging .deck-card {
   cursor: grabbing;
+}
+/* Cursor-following glow and tilt on the front card (see project-deck.tsx). */
+.deck-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    #a9dc0738,
+    #a9dc070f 30%,
+    transparent 58%
+  );
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.deck-card.is-active.is-tracking {
+  border-color: #a9dc0759;
+  box-shadow:
+    0 40px 70px -30px #000e,
+    0 0 48px -12px #a9dc0740,
+    0 2px 0 #ffffff12 inset;
+  /* Follow the mouse quickly; deck moves keep their slower easing. */
+  transition:
+    transform 0.25s ease-out,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease,
+    opacity 0.5s ease,
+    filter 0.5s ease;
+}
+.deck-card.is-active.is-tracking::after {
+  opacity: 1;
+}
+.deck-stage.is-dragging .deck-card::after {
+  opacity: 0;
 }
 .deck-media {
   position: relative;

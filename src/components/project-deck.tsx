@@ -7,6 +7,7 @@ import type { FeaturedProject } from "@/data/featured-projects";
 
 const AUTOPLAY_MS = 6000;
 const DRAG_THRESHOLD = 56;
+const TILT_DEG = 6;
 
 function offsetOf(i: number, active: number, n: number) {
   let d = (i - active + n) % n;
@@ -91,6 +92,42 @@ export function ProjectDeck({ items }: { items: FeaturedProject[] }) {
     }
   }
 
+  /* Front card follows the mouse: a lime glow sits under the pointer and the
+     card tilts a few degrees towards it. Styles are written straight to the
+     element so moving the mouse never re-renders the deck. */
+  /* A card that leaves the front drops any tilt it had. */
+  useEffect(() => {
+    stageRef.current
+      ?.querySelectorAll<HTMLElement>(".deck-card:not(.is-active)")
+      .forEach((el) => {
+        el.classList.remove("is-tracking");
+        el.style.setProperty("--rx", "0deg");
+        el.style.setProperty("--ry", "0deg");
+      });
+  }, [active]);
+
+  function onCardPointerMove(e: React.PointerEvent<HTMLAnchorElement>) {
+    if (e.pointerType !== "mouse" || drag.current.captured) return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--mx", `${(x * 100).toFixed(2)}%`);
+    el.style.setProperty("--my", `${(y * 100).toFixed(2)}%`);
+    const still =
+      motionOff || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.style.setProperty("--rx", still ? "0deg" : `${((0.5 - y) * 2 * TILT_DEG).toFixed(2)}deg`);
+    el.style.setProperty("--ry", still ? "0deg" : `${((x - 0.5) * 2 * TILT_DEG).toFixed(2)}deg`);
+    el.classList.add("is-tracking");
+  }
+
+  function onCardPointerLeave(e: React.PointerEvent<HTMLAnchorElement>) {
+    const el = e.currentTarget;
+    el.classList.remove("is-tracking");
+    el.style.setProperty("--rx", "0deg");
+    el.style.setProperty("--ry", "0deg");
+  }
+
   function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
     if (e.key === "ArrowRight") {
       e.preventDefault();
@@ -154,6 +191,8 @@ export function ProjectDeck({ items }: { items: FeaturedProject[] }) {
               data-abs={abs}
               data-hidden={abs > 2}
               draggable={false}
+              onPointerMove={isActive ? onCardPointerMove : undefined}
+              onPointerLeave={onCardPointerLeave}
               style={
                 {
                   "--d": d,

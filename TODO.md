@@ -22,4 +22,8 @@ The deck used its own darker, green-tinted background (#121311 with a radial glo
 
 - [x] Show an "Open" cursor when hovering the front project card.
 
-The active card in the Projects deck uses a lime "Open ↗" pill as its native cursor (`public/assets/open-cursor.svg`, text drawn as Inter 500 outlines so it renders the same on every OS), centred on the pointer. Side cards keep the paw cursor, dragging shows `grabbing`, and touch screens are unaffected. Verified the computed cursors in Chromium at 1440×1000. Production build passes.
+The active card in the Projects deck uses a white-outlined "Open ↗" pill (white text, faint dark fill for legibility on light covers) as its native cursor (`public/assets/open-cursor.svg`, text drawn as Inter 500 outlines so it renders the same on every OS), centred on the pointer. Side cards keep the paw cursor, dragging shows `grabbing`, and touch screens are unaffected. Verified the computed cursors in Chromium at 1440×1000. Production build passes.
+
+- [x] Make the front project card respond to the mouse, like the reference site's featured-work cards.
+
+While the mouse is over the front card, a soft lime radial glow follows the pointer, the card tilts up to 6° towards it, and its border and shadow pick up a lime tint. Styles are set as CSS variables on the element, so mouse moves never re-render the deck. Side cards, dragging and touch are unaffected; reduced motion and the site's pause switch keep the glow but drop the tilt. A card that leaves the front resets its tilt. Verified in Chromium at 1440×1000 with and without reduced motion. Typecheck and production build pass.
