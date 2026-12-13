@@ -26,7 +26,19 @@ type Drop = {
   sliding: boolean;
 };
 
+/** Spray thrown out when a drop hits the glass. */
+type Spray = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  age: number;
+};
+
 const TAU = Math.PI * 2;
+/** How long a hit takes to splash and settle, in seconds. */
+const SPLASH = 0.45;
 /** Downscale of the refraction source: cheaper and naturally blurred. */
 const BG_SCALE = 4;
 /** How much wider than itself a drop "sees" through its lens. */
@@ -48,6 +60,7 @@ export function RainOnGlass() {
 
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     let drops: Drop[] = [];
+    let spray: Spray[] = [];
     let width = 0;
     let height = 0;
     let dpr = 1;
@@ -161,17 +174,60 @@ export function RainOnGlass() {
     function land() {
       const d = makeDrop(rand(0, width), rand(0, height * 0.95), dropSize(), true);
       drops.push(d);
-      // A few satellite droplets thrown out by the impact.
-      if (d.r > 6 * unit) {
-        const n = Math.floor(rand(1, 4));
-        for (let i = 0; i < n; i++) {
-          const a = rand(0, TAU);
-          const dist = d.r * rand(1.6, 3.2);
-          drops.push(
-            makeDrop(d.x + Math.cos(a) * dist, d.y + Math.sin(a) * dist, rand(1.2, 2.6) * unit, false),
-          );
+      // The hit sprays a crown of droplets outward across the glass.
+      const power = Math.min(1.6, d.r / (8 * unit));
+      const n = Math.round(rand(8, 14) * (0.6 + power * 0.5));
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * TAU + rand(-0.3, 0.3);
+        const speed = rand(140, 460) * unit * (0.6 + power * 0.5);
+        spray.push({
+          x: d.x + Math.cos(a) * d.r * 0.6,
+          y: d.y + Math.sin(a) * d.r * 0.6,
+          vx: Math.cos(a) * speed,
+          vy: Math.sin(a) * speed,
+          r: rand(0.8, 2.2) * unit * (0.7 + power * 0.3),
+          age: 0,
+        });
+      }
+    }
+
+    function stepSpray(dt: number) {
+      const drag = Math.exp(-9 * dt);
+      const next: Spray[] = [];
+      for (const p of spray) {
+        p.age += dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= drag;
+        p.vy = p.vy * drag + 90 * unit * dt;
+        if (p.age < SPLASH) next.push(p);
+        else if (Math.random() < 0.65 && p.x > 0 && p.x < width && p.y < height) {
+          // Settles on the glass as a tiny bead.
+          const bead = makeDrop(p.x, p.y, p.r * 1.1, false);
+          bead.age = 0.25;
+          drops.push(bead);
         }
       }
+      spray = next;
+    }
+
+    function drawSpray() {
+      const c = ctx!;
+      c.lineCap = "round";
+      for (const p of spray) {
+        const t = p.age / SPLASH;
+        // A streak behind each droplet while it flies, shrinking as it slows.
+        c.globalAlpha = 0.75 * (1 - t * 0.6);
+        c.strokeStyle = "rgba(225,235,250,0.9)";
+        c.lineWidth = p.r * 1.4;
+        c.beginPath();
+        c.moveTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035);
+        c.lineTo(p.x, p.y);
+        c.stroke();
+        c.globalAlpha = 1 - t * 0.4;
+        c.drawImage(sprite, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+      }
+      c.globalAlpha = 1;
     }
 
     function seed() {
@@ -187,6 +243,7 @@ export function RainOnGlass() {
     }
 
     function step(dt: number) {
+      stepSpray(dt);
       spawnDebt += BASE_RATE * Math.min(1.2, Math.max(0.6, (width * height) / 1440000)) * dt;
       while (spawnDebt >= 1 && drops.length < 160) {
         land();
@@ -238,28 +295,33 @@ export function RainOnGlass() {
       ctx!.clearRect(0, 0, width, height);
       if (!bg) buildBackground();
       for (const d of drops) drawDrop(d);
+      drawSpray();
     }
 
     function drawDrop(d: Drop) {
       const c = ctx!;
       // Grow in on impact, shrink away as it evaporates.
-      const grow = d.impact ? Math.min(1, d.age / 0.1) : Math.min(1, d.age / 0.25);
+      const grow = d.impact ? Math.min(1, d.age / 0.04) : Math.min(1, d.age / 0.25);
       const fade = Math.min(1, (d.life - d.age) / 1.4);
       const r = d.r * (0.4 + 0.6 * grow) * (0.55 + 0.45 * fade);
       const alpha = Math.min(1, grow * 1.5) * fade;
       if (r < 0.4 || alpha <= 0) return;
-      const rx = r * (d.sliding ? 0.92 : 1);
-      const ry = r * (d.sliding ? 1.12 : 0.96);
+      let rx = r * (d.sliding ? 0.92 : 1);
+      let ry = r * (d.sliding ? 1.12 : 0.96);
 
-      if (d.impact && d.age < 0.35) {
-        // Faint splash ring as the drop hits the glass.
-        const p = d.age / 0.35;
-        c.globalAlpha = (1 - p) * 0.35;
+      if (d.impact && d.age < SPLASH) {
+        const p = d.age / SPLASH;
+        // Shock ring racing out from the hit.
+        c.globalAlpha = (1 - p) * 0.6;
         c.strokeStyle = "#fff";
-        c.lineWidth = 0.8;
+        c.lineWidth = 1.4 * (1 - p) + 0.4;
         c.beginPath();
-        c.ellipse(d.x, d.y, rx * (1 + p * 2.2), ry * (1 + p * 2.2), 0, 0, TAU);
+        c.ellipse(d.x, d.y, rx * (1.2 + p * 3.5), ry * (1.2 + p * 3.5), 0, 0, TAU);
         c.stroke();
+        // The drop flattens on impact, then wobbles back into a bead.
+        const wobble = Math.exp(-d.age * 9) * Math.cos(d.age * 38);
+        rx *= 1 + 0.5 * wobble;
+        ry *= 1 - 0.35 * wobble;
       }
 
       c.globalAlpha = alpha * 0.4;
@@ -313,6 +375,7 @@ export function RainOnGlass() {
         cancelAnimationFrame(frame);
         frame = 0;
         drops = drops.filter((d) => !d.sliding);
+        spray = [];
         for (const d of drops) d.age = Math.min(d.age, d.life * 0.5);
         draw(0);
         return;
