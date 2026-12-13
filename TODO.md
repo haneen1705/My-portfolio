@@ -16,6 +16,30 @@ Removed the phone-only left shift and positioned the desktop pause control outsi
 
 Verified desktop navigation is About / Work / Contact and the mobile menu is Home / Work / About / Contact. Work still links to `/work`, and the Projects carousel remains on the homepage. Typecheck and production build pass.
 
+- [x] Add a full-screen pixel-sort loading animation of Haneen and her cat that plays on every page load for about two seconds, on the site's dark background, with blocks settling from the lime accent and grays into the real photo colors.
+
+Added a canvas loader that pixel-sorts each row of the photo by brightness, slides the blocks back into place, sharpens the mosaic and fades out once the page has loaded (capped at six seconds). The photo fills the screen edge to edge. Reduced-motion and the site's Pause motion setting show the photo with a short fade instead. With JavaScript off, the loader never appears. Verified at 1440×900 and 390×844. Typecheck and production build pass.
+
+- [x] Rework the loader after review: smaller photo (fits inside 60% of the screen height, whole photo visible, cat included on phones), slower (about four seconds), and forming out of drifting pixel dust like a reversed disintegration.
+
+Particles start as lime and grey specks to the right of the photo, blow in on a ragged left-to-right front, grow from 1 px to 3 px as they land and take on the photo's colours, then the sharp photo fades in. Verified at 1440×900 and 390×844 with no console errors. Typecheck and production build pass.
+
+- [x] Make the loader's particles fly in from every direction, revolve around the photo and spiral into place, a bit faster (about three seconds).
+
+Each speck starts at a random point around the screen edge and spirals one or two full turns around the photo's centre while closing in, so the dust reads as one swirl that tightens into the silhouette. Verified at 1440×900 and 390×844 with no console errors. Typecheck and production build pass.
+
+- [x] Add a 0% to 100% counter and a random line under it on each visit, and bring the loader's dust in as separate streams from different directions that whirl into one.
+
+The counter follows the animation and reaches 100% with the sharp photo; the line is picked from `LOADER_LINES` in `pixel-loader.tsx`. Five streams start from different sides a little after one another and merge into one counter-clockwise whirl. Verified at 1440×900 and 390×844 with no console errors. Typecheck and production build pass.
+
+- [x] Make the loader photo smaller and move a small counter and the random line right under it, as wide as the photo, using Haneen's own lines.
+
+The photo now fits inside 42% of the screen height. The caption row (line left, counter right) is positioned from the photo's measured size, so it stays attached on every screen. Verified at 1440×900 and 390×844 with no console errors. Typecheck and production build pass.
+
+- [x] Fix the rough, badly cropped-looking edges of the loader photo and make it high quality.
+
+Re-exported the loader portrait at 1600 px from the original PNG with a cleaned cut-out (faint matte noise removed, edge pulled in 1 px and softened, light fringe colours replaced from the inside) and full-quality alpha. The square dust particles now fade out as the sharp photo fades in, so none stick out past its outline, and they land on exact pixels. Checked at 2× pixel density. Typecheck and production build pass.
+
 - [x] Add raindrops to the hero that look like they're running down the visitor's screen: a light drizzle of clear water, sliding drops only, no splashes.
 
 A canvas over the hero photo (below the heading) brings in a drop every couple of seconds. Each drop gathers softly on the glass, then slides down in stop-start runs, leaves small droplets behind and absorbs drops in its path. Drops refract a blurred, upside-down patch of the photo like real water. Clicking or tapping a drop bursts it (links and buttons in the hero still take their own clicks); while paused or with reduced motion the drop just disappears. Verified at 1440×900 and iPhone 13: the Pause motion control freezes the drops and Resume restarts them, reduced motion shows a still window with a few drops, and the loop stops when the hero is off screen or the tab is hidden. Typecheck and production build pass.

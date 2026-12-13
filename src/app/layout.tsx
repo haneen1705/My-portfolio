@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { PawTrail } from "@/components/paw-trail";
+import {
+  PixelLoader,
+  pixelLoaderBootScript,
+} from "@/components/pixel-loader";
 import "./globals.css";
 
 const newake = localFont({
@@ -28,8 +32,14 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${newake.variable} ${inter.variable}`}>
+    <html
+      lang="en"
+      className={`${newake.variable} ${inter.variable}`}
+      suppressHydrationWarning
+    >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: pixelLoaderBootScript }} />
+        <PixelLoader />
         {children}
         <PawTrail />
       </body>
