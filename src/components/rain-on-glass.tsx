@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
  * Each drop refracts a blurred, upside-down patch of the photo behind it,
  * like real water on a window. Drops gather softly, slide down in
  * stop-start runs, leave droplets behind and swallow drops in their path.
+ * Clicking or tapping a drop bursts it.
  */
 
 type Drop = {
@@ -25,12 +26,23 @@ type Drop = {
   sliding: boolean;
 };
 
+/** A drop bursting after a click: a swelling skin and a few flying bits. */
+type Pop = {
+  x: number;
+  y: number;
+  r: number;
+  age: number;
+  bits: { a: number; v: number; r: number }[];
+};
+
 const TAU = Math.PI * 2;
 /** Downscale of the refraction source: cheaper and naturally blurred. */
 const BG_SCALE = 4;
 /** How much wider than itself a drop "sees" through its lens. */
 const LENS = 4.5;
 const SPRITE = 96;
+/** How long a clicked drop takes to burst, in seconds. */
+const POP = 0.32;
 /** A light drizzle: one small drop every couple of seconds on a 1440×1000 hero. */
 const BASE_RATE = 0.55;
 
@@ -47,6 +59,7 @@ export function RainOnGlass() {
 
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     let drops: Drop[] = [];
+    let pops: Pop[] = [];
     let width = 0;
     let height = 0;
     let dpr = 1;
@@ -172,7 +185,71 @@ export function RainOnGlass() {
       }
     }
 
+    function popAt(x: number, y: number, slop: number) {
+      // Burst the nearest drop under the pointer, with a little slop for fingers.
+      let hit: Drop | null = null;
+      let best = Infinity;
+      for (const d of drops) {
+        if (!d.impact) continue;
+        const dist = Math.hypot(d.x - x, d.y - y) - d.r;
+        if (dist < slop && dist < best) {
+          best = dist;
+          hit = d;
+        }
+      }
+      if (!hit) return;
+      drops = drops.filter((d) => d !== hit);
+      if (running()) {
+        const n = Math.round(rand(6, 9));
+        pops.push({
+          x: hit.x,
+          y: hit.y,
+          r: hit.r,
+          age: 0,
+          bits: Array.from({ length: n }, (_, i) => ({
+            a: (i / n) * TAU + rand(-0.4, 0.4),
+            v: rand(2.2, 3.6),
+            r: rand(0.2, 0.32),
+          })),
+        });
+      } else {
+        // Paused or reduced motion: the drop simply disappears.
+        draw(0);
+      }
+    }
+
+    function drawPops() {
+      const c = ctx!;
+      for (const p of pops) {
+        const t = p.age / POP;
+        const ease = 1 - (1 - t) * (1 - t);
+        // The skin swells and thins out as it breaks.
+        c.globalAlpha = (1 - t) * 0.6;
+        c.strokeStyle = "rgba(235,242,255,1)";
+        c.lineWidth = Math.min(1.6, p.r * 0.2) * (1 - t) + 0.3;
+        c.beginPath();
+        c.arc(p.x, p.y, p.r * (1 + ease * 0.9), 0, TAU);
+        c.stroke();
+        // Bits of water fly out and fade.
+        c.globalAlpha = 1 - t;
+        for (const b of p.bits) {
+          const dist = p.r * (0.8 + ease * b.v);
+          const br = Math.max(0.6, p.r * b.r * (1 - t * 0.5));
+          c.drawImage(
+            sprite,
+            p.x + Math.cos(b.a) * dist - br,
+            p.y + Math.sin(b.a) * dist - br + ease * ease * p.r * 0.8,
+            br * 2,
+            br * 2,
+          );
+        }
+      }
+      c.globalAlpha = 1;
+    }
+
     function step(dt: number) {
+      for (const p of pops) p.age += dt;
+      pops = pops.filter((p) => p.age < POP);
       spawnDebt += BASE_RATE * Math.min(1.2, Math.max(0.6, (width * height) / 1440000)) * dt;
       while (spawnDebt >= 1 && drops.length < 160) {
         land();
@@ -228,6 +305,7 @@ export function RainOnGlass() {
       ctx!.clearRect(0, 0, width, height);
       if (!bg) buildBackground();
       for (const d of drops) drawDrop(d);
+      drawPops();
     }
 
     function drawDrop(d: Drop) {
@@ -328,12 +406,20 @@ export function RainOnGlass() {
     });
     reducedMotion.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
+    // The canvas lets clicks through to the links, so listen on the hero.
+    const onPointer = (e: PointerEvent) => {
+      if ((e.target as Element).closest("a, button")) return;
+      const box = canvas.getBoundingClientRect();
+      popAt(e.clientX - box.left, e.clientY - box.top, e.pointerType === "mouse" ? 10 : 18);
+    };
+    hero.addEventListener("pointerdown", onPointer as EventListener);
     resize();
     sync();
 
     return () => {
       cancelAnimationFrame(frame);
       photo?.removeEventListener("load", onPhoto);
+      hero.removeEventListener("pointerdown", onPointer as EventListener);
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
       motionObserver.disconnect();
