@@ -46,14 +46,13 @@ const STREAM_GAP = 90; // ms between one stream's start and the next
 export const LOADER_LINES = [
   "Gathering a little chaos…",
   "Adding a lot of intention…",
-  "Waking up the cat…",
   "Herding pixels into place…",
-  "Convincing the cat to sit still…",
+  "Not yet, a little more detail…",
+  "Convincing Pluto to sit still…",
   "Aligning everything to the grid (mostly)…",
   "Pouring another coffee…",
   "Sketching, erasing, sketching again…",
   "Choosing the perfect shade of lime…",
-  "Kerning letters nobody will notice…",
   "Moving one pixel to the left…",
   "Working fast, living slow…",
 ];
