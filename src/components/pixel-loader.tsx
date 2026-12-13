@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 
 /*
- * Full-screen page loader: the portrait of Haneen and her cat is broken into
- * colour blocks, each row is pixel-sorted by brightness, and the blocks slide
- * back into place before the mosaic sharpens into the real photo.
+ * Page loader: the portrait of Haneen and her cat forms out of drifting pixel
+ * dust, like a disintegration played in reverse. Tiny particles blow in from
+ * the right and settle left to right into the photo, then the sharp photo
+ * fades in under them and the loader fades out to the site.
  *
- * It plays on every page load (about two seconds). An inline script in the
+ * It plays on every page load (about four seconds). An inline script in the
  * layout sets <html data-loader="run"> before first paint, so the overlay
  * covers the page immediately and never shows when JavaScript is off.
  */
@@ -15,38 +16,29 @@ import { useEffect, useRef, useState } from "react";
 const IMAGE_SRC = "/assets/loader-portrait.webp";
 const BACKGROUND = "#191918";
 const ACCENT = [169, 220, 7]; // --accent #a9dc07
-// Where to keep the photo when it is cropped to fill the screen (0-1).
-const FOCUS_X = 0.56; // between the cat and Haneen, leaning to her face
-const FOCUS_Y = 0.2; // keep heads in view, crop the skirt first
 
-// Timeline, about 2 s in total: sort 0-1.33 s, sharpen to 1.6 s, fade to 2 s.
-const SORT_DURATION = 950; // blocks travel from sorted to real position
-const ROW_STAGGER = 280; // extra delay spread across rows
-const JITTER = 100;
-const SHARPEN_STEP = 90; // ms per sharpening step
-const SHARPEN_DIVISORS = [2, 4, 8]; // block size / divisor, then the full photo
-const HOLD = 60; // time the sharp photo stays before the fade
-const FADE = 350;
-const MAX_WAIT = 6000; // never block the site longer than this for `load`
+// Size: the photo is fitted inside this share of the screen, never cropped.
+const MAX_HEIGHT = 0.6;
+const MAX_WIDTH = 0.82;
+
+// Particle size in CSS pixels once it has landed.
+const PARTICLE = 3;
+
+// Timeline, about 4 s in total.
+const SWEEP = 1700; // time for the assembly front to cross the photo
+const FLIGHT = 1300; // each particle's flight from dust to its place
+const SHARPEN = 450; // sharp photo fades in over the settled dust
+const HOLD = 300; // time the photo stays before the loader fades
+const FADE = 600;
+const MAX_WAIT = 8000; // never block the site longer than this for `load`
+
+// Room around the photo that the dust drifts through.
+const DRIFT_X = 420;
+const DRIFT_Y = 130;
 
 export const pixelLoaderBootScript = `document.documentElement.dataset.loader="run";`;
 
-type Block = {
-  x: number; // final column
-  fromX: number; // sorted column
-  y: number;
-  delay: number;
-  r: number;
-  g: number;
-  b: number;
-  grey: number;
-  sr: number; // start colour: lime for light blocks, grey for dark ones
-  sg: number;
-  sb: number;
-};
-
-const easeInOut = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
 export function PixelLoader() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -62,7 +54,11 @@ export function PixelLoader() {
       return;
     }
     const ctx = canvas.getContext("2d");
-    if (!ctx) return finishNow();
+    if (!ctx) {
+      html.dataset.loader = "done";
+      setMounted(false);
+      return;
+    }
 
     let raf = 0;
     let cancelled = false;
@@ -76,11 +72,6 @@ export function PixelLoader() {
       else window.addEventListener("load", () => resolve(), { once: true });
       timers.push(window.setTimeout(resolve, MAX_WAIT));
     });
-
-    function finishNow() {
-      html.dataset.loader = "done";
-      setMounted(false);
-    }
 
     function fadeOut() {
       if (cancelled) return;
@@ -98,7 +89,6 @@ export function PixelLoader() {
     const img = new Image();
     img.decoding = "async";
     img.src = IMAGE_SRC;
-
     img
       .decode()
       .catch(() => undefined)
@@ -116,25 +106,32 @@ export function PixelLoader() {
       canvas!.height = Math.round(vh * dpr);
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Full-screen "cover" fit: fills the screen edge to edge, cropping
-      // around the focus point.
-      const scale = Math.max(vw / img.naturalWidth, vh / img.naturalHeight);
-      const w = img.naturalWidth * scale;
-      const h = img.naturalHeight * scale;
-      const ox = Math.min(0, Math.max(vw - w, vw / 2 - w * FOCUS_X));
-      const oy = (vh - h) * FOCUS_Y;
+      // "Contain" inside a share of the screen, centred.
+      const scale = Math.min(
+        (vh * MAX_HEIGHT) / img.naturalHeight,
+        (vw * MAX_WIDTH) / img.naturalWidth,
+      );
+      const w = Math.round(img.naturalWidth * scale);
+      const h = Math.round(img.naturalHeight * scale);
+      const ox = Math.round((vw - w) / 2);
+      const oy = Math.round((vh - h) / 2);
+
+      const drawPhoto = (alpha: number) => {
+        ctx!.globalAlpha = alpha;
+        ctx!.imageSmoothingEnabled = true;
+        ctx!.imageSmoothingQuality = "high";
+        ctx!.drawImage(img, ox, oy, w, h);
+        ctx!.globalAlpha = 1;
+      };
 
       if (reduced) {
-        ctx!.drawImage(img, ox, oy, w, h);
-        pageLoaded.then(() => timers.push(window.setTimeout(fadeOut, 400)));
+        drawPhoto(1);
+        pageLoaded.then(() => timers.push(window.setTimeout(fadeOut, 600)));
         return;
       }
 
-      // Block size: ~72 blocks across wide screens, ~36 across phones.
-      const size = vw / (vw < 640 ? 36 : 72);
-      const cols = Math.ceil(w / size);
-      const rows = Math.ceil(h / size);
-
+      const cols = Math.ceil(w / PARTICLE);
+      const rows = Math.ceil(h / PARTICLE);
       const sample = document.createElement("canvas");
       sample.width = cols;
       sample.height = rows;
@@ -142,101 +139,115 @@ export function PixelLoader() {
       sctx.drawImage(img, 0, 0, cols, rows);
       const data = sctx.getImageData(0, 0, cols, rows).data;
 
-      const blocks: Block[] = [];
+      // Particles live in flat typed arrays: target, drift offset, delay,
+      // start colour (lime or grey) and final colour.
+      const max = cols * rows;
+      const tx = new Float32Array(max);
+      const ty = new Float32Array(max);
+      const dx = new Float32Array(max);
+      const dy = new Float32Array(max);
+      const delay = new Float32Array(max);
+      const from = new Float32Array(max * 3);
+      const to = new Float32Array(max * 4);
+      let count = 0;
+
       for (let y = 0; y < rows; y++) {
-        const row: Block[] = [];
         for (let x = 0; x < cols; x++) {
           const i = (y * cols + x) * 4;
           const a = data[i + 3];
-          if (a < 60) continue;
-          // Only blocks that land on screen.
-          const px = ox + x * size;
-          const py = oy + y * size;
-          if (px + size < 0 || px > vw || py + size < 0 || py > vh) continue;
+          if (a < 70) continue;
           const r = data[i];
           const g = data[i + 1];
           const b = data[i + 2];
           const grey = 0.299 * r + 0.587 * g + 0.114 * b;
+          tx[count] = x * PARTICLE;
+          ty[count] = y * PARTICLE;
+          // Dust blows in from the right and a little above, like wind.
+          const spread = 0.35 + Math.random() * 0.65;
+          dx[count] = (80 + Math.random() * 300) * spread;
+          dy[count] = (-110 + Math.random() * 140) * spread;
+          // The front sweeps left to right, ragged at the edge.
+          delay[count] =
+            (x / cols) * SWEEP * 0.85 + Math.random() * SWEEP * 0.3;
           const lime = grey > 150;
           const shade = 0.55 + (0.45 * grey) / 255;
-          row.push({
-            x,
-            fromX: x,
-            y,
-            delay: 0,
-            r,
-            g,
-            b,
-            grey,
-            sr: lime ? ACCENT[0] * shade : grey,
-            sg: lime ? ACCENT[1] * shade : grey,
-            sb: lime ? ACCENT[2] * shade : grey,
-          });
-        }
-        // Pixel sort: the row's visible slots, refilled darkest to lightest.
-        const slots = row.map((block) => block.x);
-        const sorted = [...row].sort((p, q) => p.grey - q.grey);
-        sorted.forEach((block, k) => (block.fromX = slots[k]));
-        // Bottom rows settle first, sweeping up to the face.
-        const rowDelay = ((rows - y) / rows) * ROW_STAGGER;
-        for (const block of row) {
-          block.delay = rowDelay + Math.random() * JITTER;
-          blocks.push(block);
+          from[count * 3] = lime ? ACCENT[0] * shade : grey;
+          from[count * 3 + 1] = lime ? ACCENT[1] * shade : grey;
+          from[count * 3 + 2] = lime ? ACCENT[2] * shade : grey;
+          to[count * 4] = r;
+          to[count * 4 + 1] = g;
+          to[count * 4 + 2] = b;
+          to[count * 4 + 3] = a / 255;
+          count++;
         }
       }
 
-      const sortEnd = SORT_DURATION + ROW_STAGGER + JITTER;
-      const pixelated = document.createElement("canvas");
-      const pctx = pixelated.getContext("2d")!;
+      // Particles are written straight into a pixel buffer covering the photo
+      // and the area the dust drifts through, then drawn in one call.
+      const bx = Math.max(0, ox);
+      const by = Math.max(0, oy - DRIFT_Y);
+      const bw = Math.min(vw - bx, w + DRIFT_X);
+      const bh = Math.min(vh - by, h + DRIFT_Y * 2);
+      const buffer = document.createElement("canvas");
+      buffer.width = bw;
+      buffer.height = bh;
+      const bctx = buffer.getContext("2d")!;
+      const frame = bctx.createImageData(bw, bh);
+      const pixels = frame.data;
 
+      const travelEnd = SWEEP * 1.15 + FLIGHT;
       const start = performance.now();
 
-      function drawBlocks(now: number) {
+      function tick(now: number) {
         const t = now - start;
-        ctx!.clearRect(0, 0, vw, vh);
-        const gap = size > 8 ? 1 : 0;
-        for (const block of blocks) {
-          const p = Math.min(Math.max((t - block.delay) / SORT_DURATION, 0), 1);
-          const e = easeInOut(p);
-          const col = block.fromX + (block.x - block.fromX) * e;
-          // Colour blooms from lime and greys into the real photo.
-          const r = Math.round(block.sr + (block.r - block.sr) * e);
-          const g = Math.round(block.sg + (block.g - block.sg) * e);
-          const b = Math.round(block.sb + (block.b - block.sb) * e);
-          ctx!.fillStyle = `rgb(${r},${g},${b})`;
-          ctx!.fillRect(
-            ox + col * size,
-            oy + block.y * size,
-            size - gap * (1 - e),
-            size - gap * (1 - e),
-          );
+        pixels.fill(0);
+        for (let k = 0; k < count; k++) {
+          const p = (t - delay[k]) / FLIGHT;
+          if (p <= 0) continue;
+          const e = p >= 1 ? 1 : easeOutCubic(p);
+          const inv = 1 - e;
+          // A little sway on the way in so the dust doesn't fly in lines.
+          const px = (ox - bx + tx[k] + dx[k] * inv) | 0;
+          const py =
+            (oy - by + ty[k] + dy[k] * inv + Math.sin(p * 6 + k) * 6 * inv) |
+            0;
+          const alpha = Math.min(1, p * 1.6) * to[k * 4 + 3] * 255;
+          // Colour lags behind position so the lime and grey stay visible.
+          const c = p >= 1 ? 1 : p * p;
+          const r = from[k * 3] + (to[k * 4] - from[k * 3]) * c;
+          const g = from[k * 3 + 1] + (to[k * 4 + 1] - from[k * 3 + 1]) * c;
+          const b = from[k * 3 + 2] + (to[k * 4 + 2] - from[k * 3 + 2]) * c;
+          // Specks are 1 px in flight and grow to full size as they land.
+          const size = e > 0.85 ? PARTICLE : e > 0.4 ? 2 : 1;
+          for (let yy = 0; yy < size; yy++) {
+            const row = py + yy;
+            if (row < 0 || row >= bh) continue;
+            for (let xx = 0; xx < size; xx++) {
+              const col = px + xx;
+              if (col < 0 || col >= bw) continue;
+              const o = (row * bw + col) * 4;
+              pixels[o] = r;
+              pixels[o + 1] = g;
+              pixels[o + 2] = b;
+              pixels[o + 3] = alpha;
+            }
+          }
         }
-        if (t < sortEnd) raf = requestAnimationFrame(drawBlocks);
-        else sharpen(0);
+        bctx.putImageData(frame, 0, 0);
+        ctx!.clearRect(0, 0, vw, vh);
+        ctx!.imageSmoothingEnabled = false;
+        ctx!.drawImage(buffer, bx, by);
+
+        // The sharp photo fades in over the settled dust.
+        const s = (t - travelEnd) / SHARPEN;
+        if (s > 0) drawPhoto(Math.min(1, s));
+
+        if (s < 1) raf = requestAnimationFrame(tick);
+        else
+          pageLoaded.then(() => timers.push(window.setTimeout(fadeOut, HOLD)));
       }
 
-      function sharpen(step: number) {
-        if (cancelled) return;
-        ctx!.clearRect(0, 0, vw, vh);
-        if (step < SHARPEN_DIVISORS.length) {
-          const c = cols * SHARPEN_DIVISORS[step];
-          const r = Math.ceil((h / w) * c);
-          pixelated.width = c;
-          pixelated.height = r;
-          pctx.clearRect(0, 0, c, r);
-          pctx.drawImage(img, 0, 0, c, r);
-          ctx!.imageSmoothingEnabled = false;
-          ctx!.drawImage(pixelated, 0, 0, c, r, ox, oy, w, (r / c) * w);
-          timers.push(window.setTimeout(() => sharpen(step + 1), SHARPEN_STEP));
-          return;
-        }
-        ctx!.imageSmoothingEnabled = true;
-        ctx!.imageSmoothingQuality = "high";
-        ctx!.drawImage(img, ox, oy, w, h);
-        pageLoaded.then(() => timers.push(window.setTimeout(fadeOut, HOLD)));
-      }
-
-      raf = requestAnimationFrame(drawBlocks);
+      raf = requestAnimationFrame(tick);
     }
 
     return () => {
@@ -256,7 +267,11 @@ export function PixelLoader() {
       aria-live="polite"
       style={{ background: BACKGROUND }}
     >
-      <canvas ref={canvasRef} className="pixel-loader__canvas" aria-hidden="true" />
+      <canvas
+        ref={canvasRef}
+        className="pixel-loader__canvas"
+        aria-hidden="true"
+      />
       <span className="visually-hidden">Loading Haneen&apos;s portfolio</span>
     </div>
   );
