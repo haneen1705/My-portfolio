@@ -39,3 +39,7 @@ The photo now fits inside 42% of the screen height. The caption row (line left, 
 - [x] Fix the rough, badly cropped-looking edges of the loader photo and make it high quality.
 
 Re-exported the loader portrait at 1600 px from the original PNG with a cleaned cut-out (faint matte noise removed, edge pulled in 1 px and softened, light fringe colours replaced from the inside) and full-quality alpha. The square dust particles now fade out as the sharp photo fades in, so none stick out past its outline, and they land on exact pixels. Checked at 2× pixel density. Typecheck and production build pass.
+
+- [x] Add raindrops to the hero that look like they're running down the visitor's screen: a light drizzle of clear water, sliding drops only, no splashes.
+
+A canvas over the hero photo (below the heading) brings in a drop every couple of seconds. Each drop gathers softly on the glass, then slides down in stop-start runs, leaves small droplets behind and absorbs drops in its path. Drops refract a blurred, upside-down patch of the photo like real water. Clicking or tapping a drop bursts it (links and buttons in the hero still take their own clicks); while paused or with reduced motion the drop just disappears. Verified at 1440×900 and iPhone 13: the Pause motion control freezes the drops and Resume restarts them, reduced motion shows a still window with a few drops, and the loop stops when the hero is off screen or the tab is hidden. Typecheck and production build pass.
