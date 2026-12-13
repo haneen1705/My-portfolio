@@ -15,3 +15,7 @@ Removed the phone-only left shift and positioned the desktop pause control outsi
 - [x] Remove the duplicate Projects link from desktop and mobile navigation, leaving Work and the remaining links unchanged. Keep the Projects section itself.
 
 Verified desktop navigation is About / Work / Contact and the mobile menu is Home / Work / About / Contact. Work still links to `/work`, and the Projects carousel remains on the homepage. Typecheck and production build pass.
+
+- [x] Add a full-screen pixel-sort loading animation of Haneen and her cat that plays on every page load for about two seconds, on the site's dark background, with blocks settling from the lime accent and grays into the real photo colors.
+
+Added a canvas loader that pixel-sorts each row of the photo by brightness, slides the blocks back into place, sharpens the mosaic and fades out once the page has loaded (capped at six seconds). The photo fills the screen edge to edge. Reduced-motion and the site's Pause motion setting show the photo with a short fade instead. With JavaScript off, the loader never appears. Verified at 1440×900 and 390×844. Typecheck and production build pass.
