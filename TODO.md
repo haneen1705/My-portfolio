@@ -15,3 +15,7 @@ Removed the phone-only left shift and positioned the desktop pause control outsi
 - [x] Remove the duplicate Projects link from desktop and mobile navigation, leaving Work and the remaining links unchanged. Keep the Projects section itself.
 
 Verified desktop navigation is About / Work / Contact and the mobile menu is Home / Work / About / Contact. Work still links to `/work`, and the Projects carousel remains on the homepage. Typecheck and production build pass.
+
+- [x] Bring the Projects section's background in line with the rest of the page.
+
+The deck used its own darker, green-tinted background (#121311 with a radial glow), which read as a separate band. It now uses the page background (`var(--background)`, #191918) with the same 1px `#ffffff20` hairline that separates the footer. Cards keep their own border and shadow, so they still stand out. Verified with before/after screenshots at 1440×1000 and 390×844. Production build passes.

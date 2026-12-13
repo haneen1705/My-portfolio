@@ -1166,9 +1166,10 @@ main {
   position: relative;
   padding: 104px 0 128px;
   overflow: clip;
-  background:
-    radial-gradient(70% 60% at 50% 0%, #1e211a 0%, transparent 70%),
-    #121311;
+  /* Same page background as the other sections; a hairline marks the break,
+     as it does above the footer. */
+  background: var(--background);
+  border-top: 1px solid #ffffff20;
 }
 .deck-head {
   position: relative;
