@@ -5,6 +5,7 @@ import { TalkButton } from "@/components/talk-button";
 import { MotionControl } from "@/components/motion-control";
 import { MobileMenu } from "@/components/mobile-menu";
 import { ShootingStars } from "@/components/shooting-stars";
+import { RainOnGlass } from "@/components/rain-on-glass";
 import { ProjectDeck } from "@/components/project-deck";
 import { featuredProjects } from "@/data/featured-projects";
 
@@ -53,6 +54,7 @@ export default function Home() {
             />
           </div>
           <div className="hero-shade" />
+          <RainOnGlass />
           <h1 id="hero-title">
             a little <span>chaos</span>.<br />a lot of intention.
           </h1>

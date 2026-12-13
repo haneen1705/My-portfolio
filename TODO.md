@@ -16,6 +16,10 @@ Removed the phone-only left shift and positioned the desktop pause control outsi
 
 Verified desktop navigation is About / Work / Contact and the mobile menu is Home / Work / About / Contact. Work still links to `/work`, and the Projects carousel remains on the homepage. Typecheck and production build pass.
 
+- [x] Add raindrops to the hero that look like they're running down the visitor's screen: a light drizzle of clear water, sliding drops only, no splashes.
+
+A canvas over the hero photo (below the heading) brings in a drop every couple of seconds. Each drop gathers softly on the glass, then slides down in stop-start runs, leaves small droplets behind and absorbs drops in its path. Drops refract a blurred, upside-down patch of the photo like real water. Clicking or tapping a drop bursts it (links and buttons in the hero still take their own clicks); while paused or with reduced motion the drop just disappears. Verified at 1440×900 and iPhone 13: the Pause motion control freezes the drops and Resume restarts them, reduced motion shows a still window with a few drops, and the loop stops when the hero is off screen or the tab is hidden. Typecheck and production build pass.
+
 - [x] Bring the Projects section's background in line with the rest of the page.
 
 The deck used its own darker, green-tinted background (#121311 with a radial glow), which read as a separate band. It now uses the page background (`var(--background)`, #191918) with no divider line between About and Projects. Cards keep their own border and shadow, so they still stand out. Verified with before/after screenshots at 1440×1000 and 390×844. Production build passes.

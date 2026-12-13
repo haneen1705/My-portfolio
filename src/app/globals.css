@@ -370,6 +370,16 @@ span {
   background: linear-gradient(#0008, transparent 60%, #0002);
   z-index: -1;
 }
+.hero-rain {
+  /* Raindrops on the glass: above the photo and shade, below the text. */
+  position: absolute;
+  inset: 0 2.57% 3.34%;
+  width: 94.86%;
+  height: 96.66%;
+  border-radius: 0 0 40px 40px;
+  z-index: -1;
+  pointer-events: none;
+}
 .hero h1 {
   position: absolute;
   /* Stay below the fixed header scrim so the scrim never dims the heading. */
@@ -918,7 +928,8 @@ html[data-motion="off"] {
     --hero-recede-travel: 24svh;
   }
   .hero-media,
-  .hero-shade {
+  .hero-shade,
+  .hero-rain {
     left: 12px;
     right: 12px;
     bottom: 24px;
