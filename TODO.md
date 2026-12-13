@@ -15,3 +15,7 @@ Removed the phone-only left shift and positioned the desktop pause control outsi
 - [x] Remove the duplicate Projects link from desktop and mobile navigation, leaving Work and the remaining links unchanged. Keep the Projects section itself.
 
 Verified desktop navigation is About / Work / Contact and the mobile menu is Home / Work / About / Contact. Work still links to `/work`, and the Projects carousel remains on the homepage. Typecheck and production build pass.
+
+- [x] Add raindrops to the hero that look like they're landing on the visitor's screen: a light drizzle of clear water, mostly small beads with a few bigger drops mixed in.
+
+A canvas over the hero photo (below the heading) lands a drop every couple of seconds with a faint splash. Each drop refracts a blurred, upside-down patch of the photo; small drops bead and evaporate, bigger ones slide down in stop-start runs, leave droplets behind and absorb drops in their path. Verified at 1440×900 and iPhone 13: the Pause motion control freezes the drops and Resume restarts them, reduced motion shows a still, rain-beaded window, and the loop stops when the hero is off screen or the tab is hidden. Typecheck and production build pass.
