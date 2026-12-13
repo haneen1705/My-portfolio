@@ -1258,7 +1258,14 @@ main {
 .deck-card.is-active {
   opacity: 1;
   filter: none;
-  cursor: pointer;
+  /* A lime "Open" pill, centred on the pointer, says the card opens the case
+     study. Touch screens never show it. */
+  cursor:
+    url("/assets/open-cursor.svg") 46 18,
+    pointer;
+}
+.deck-stage.is-dragging .deck-card {
+  cursor: grabbing;
 }
 .deck-media {
   position: relative;
