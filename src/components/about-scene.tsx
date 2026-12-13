@@ -28,38 +28,31 @@ type Discipline = {
   photo?: { src: string; width: number; height: number; alt: string };
 };
 
-const DEFAULT_PHOTO = {
-  src: "/assets/about/about-pluto.webp",
-  width: 1600,
-  height: 1348,
-  alt: "Haneen sitting cross-legged beside her black cat, Pluto",
-};
-
 /* Black-and-white cut-outs (public/assets/about/). */
 const PHOTOS = {
   talk: {
     src: "/assets/about/about-talk.webp",
-    width: 298,
-    height: 855,
-    alt: "Haneen speaking at a product design meetup",
+    width: 597,
+    height: 1189,
+    alt: "Haneen speaking at The Product Circles meetup",
   },
-  garage: {
-    src: "/assets/about/about-garage.webp",
-    width: 814,
+  behance: {
+    src: "/assets/about/about-behance.webp",
+    width: 1086,
+    height: 1432,
+    alt: "Haneen pointing at her Behance stats on a laptop",
+  },
+  sea: {
+    src: "/assets/about/about-sea.webp",
+    width: 936,
     height: 1800,
-    alt: "Haneen standing in a red puffer jacket, hands in pockets",
+    alt: "Haneen smiling by the sea at night",
   },
-  city: {
-    src: "/assets/about/about-city.webp",
-    width: 692,
+  ginger: {
+    src: "/assets/about/about-ginger.webp",
+    width: 1002,
     height: 1800,
-    alt: "Haneen standing in the street in front of an old arcaded building",
-  },
-  laptop: {
-    src: "/assets/about/about-laptop.webp",
-    width: 628,
-    height: 971,
-    alt: "Haneen holding up a laptop showing MentorLink, her hackathon project",
+    alt: "Haneen holding a fluffy ginger cat",
   },
   bench: {
     src: "/assets/about/about-bench.webp",
@@ -67,7 +60,15 @@ const PHOTOS = {
     height: 1800,
     alt: "Haneen on a sunny bench with a ginger and white cat asleep on her lap",
   },
+  laptop: {
+    src: "/assets/about/about-laptop.webp",
+    width: 628,
+    height: 971,
+    alt: "Haneen holding up a laptop showing MentorLink, her hackathon project",
+  },
 };
+
+const DEFAULT_PHOTO = PHOTOS.talk;
 
 const DISCIPLINES: Discipline[] = [
   {
@@ -82,20 +83,21 @@ const DISCIPLINES: Discipline[] = [
     word: "UI / UX",
     title: "Chaos, made clear.",
     line: "Research, flows and interfaces with personality, so nobody has to think twice about the next step.",
+    photo: PHOTOS.behance,
   },
   {
     label: "Web Design",
     word: "WEB",
     title: "First impressions that stay.",
     line: "A clear story, expressive visuals and a little chaos exactly where it counts.",
-    photo: PHOTOS.garage,
+    photo: PHOTOS.sea,
   },
   {
     label: "Graphic Design",
     word: "GRAPHIC",
     title: "Quiet details, loud ideas.",
     line: "Posters, layouts and visuals that make you pause, look closer and feel something.",
-    photo: PHOTOS.city,
+    photo: PHOTOS.ginger,
   },
   {
     label: "Branding",

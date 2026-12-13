@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AboutScene } from "@/components/about-scene";
+import { SkillStack } from "@/components/skill-stack";
 import { MobileMenu } from "@/components/mobile-menu";
 import { MotionControl } from "@/components/motion-control";
 import { site } from "@/data/site";
@@ -41,6 +42,7 @@ export default function AboutPage() {
       </header>
       <main id="main" className="about-page">
         <AboutScene />
+        <SkillStack />
         <footer id="contact">
           <div>
             <p className="section-label">[/contact]</p>

@@ -1625,8 +1625,10 @@ html[data-loader="run"] body {
     opacity 0.3s,
     filter 0.3s;
 }
+/* Keep the scrim over the lime too (lime-tinted), so text never mixes with
+   the copy or the drifting frames scrolling under the header. */
 body.on-lime .header:before {
-  opacity: 0;
+  background: linear-gradient(#a9dc07f5 0%, #a9dc07d9 62%, transparent 100%);
 }
 body.on-lime .header .role,
 body.on-lime .header nav a {
@@ -2047,5 +2049,114 @@ html[data-motion="off"] .about-now p {
     min-height: 50px;
     padding: 10px 20px;
     font-size: 16px;
+  }
+}
+
+/* ---------- About page: skills card stack ---------- */
+.skills {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 56px;
+  padding: 120px 6% 80px;
+  overflow: clip;
+}
+.skill-deck {
+  --offset: 22px;
+  --w: clamp(260px, min(56vw, 78vh), 640px);
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 1 / 0.64;
+  /* room for the cards peeking out down-right */
+  margin: 0 calc(var(--offset) * 3) calc(var(--offset) * 3) 0;
+  touch-action: pan-x;
+  user-select: none;
+}
+.skill-card {
+  --c: #a9dc07;
+  --ink: #191918;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 0 6%;
+  padding: 5.5% 5.5% 5%;
+  border-radius: 10px;
+  background: var(--c);
+  color: var(--ink);
+  box-shadow:
+    0 1px 0 #ffffff14 inset,
+    0 24px 50px #0000005c;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.skill-card.is-front {
+  cursor: grab;
+  touch-action: none;
+}
+.skill-card.is-dragging {
+  cursor: grabbing;
+}
+.skill-card-photo {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.skill-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  justify-self: end;
+  font-size: clamp(11px, calc(var(--w) * 0.024), 15px);
+  line-height: 1.55;
+  text-align: right;
+}
+.skill-card li {
+  opacity: 0.85;
+}
+.skill-card-title {
+  grid-column: 1 / -1;
+  align-self: end;
+  font:
+    calc(var(--w) * 0.072) / 1 var(--font-display),
+    sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.skill-controls {
+  display: flex;
+  gap: 12px;
+}
+.skill-btn {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--background);
+  font-size: 18px;
+  transition: transform 0.2s;
+}
+.skill-btn.ghost {
+  border-color: #ffffff59;
+  background: transparent;
+  color: var(--text);
+}
+.skill-btn:hover {
+  transform: translateY(-2px);
+}
+@media (max-width: 700px) {
+  .skill-deck {
+    --offset: 12px;
+    --w: min(80vw, 420px);
+  }
+  .skills {
+    gap: 40px;
   }
 }
