@@ -19,8 +19,10 @@ const BACKGROUND = "#191918";
 const ACCENT = [169, 220, 7]; // --accent #a9dc07
 
 // Size: the photo is fitted inside this share of the screen, never cropped.
-const MAX_HEIGHT = 0.6;
-const MAX_WIDTH = 0.82;
+const MAX_HEIGHT = 0.42;
+const MAX_WIDTH = 0.78;
+// Space kept under the photo for the line and the counter.
+const CAPTION = 44;
 
 // Particle size in CSS pixels once it has landed.
 const PARTICLE = 3;
@@ -68,6 +70,7 @@ export function PixelLoader() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
   const lineRef = useRef<HTMLParagraphElement>(null);
+  const metaRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(true);
 
   useEffect(() => {
@@ -98,7 +101,6 @@ export function PixelLoader() {
     if (lineRef.current) {
       lineRef.current.textContent =
         LOADER_LINES[Math.floor(Math.random() * LOADER_LINES.length)];
-      lineRef.current.classList.add("is-visible");
     }
     const timers: number[] = [];
     const reduced =
@@ -155,7 +157,16 @@ export function PixelLoader() {
       const w = Math.round(img.naturalWidth * scale);
       const h = Math.round(img.naturalHeight * scale);
       const ox = Math.round((vw - w) / 2);
-      const oy = Math.round((vh - h) / 2);
+      const oy = Math.round((vh - h - CAPTION) / 2);
+
+      // The caption sits right under the photo, as wide as it.
+      const meta = metaRef.current;
+      if (meta) {
+        meta.style.left = `${ox}px`;
+        meta.style.top = `${oy + h + 16}px`;
+        meta.style.width = `${w}px`;
+        meta.classList.add("is-visible");
+      }
 
       const drawPhoto = (alpha: number) => {
         ctx!.globalAlpha = alpha;
@@ -340,7 +351,7 @@ export function PixelLoader() {
         aria-hidden="true"
       />
       <span className="visually-hidden">Loading Haneen&apos;s portfolio</span>
-      <div className="pixel-loader__meta" aria-hidden="true">
+      <div ref={metaRef} className="pixel-loader__meta" aria-hidden="true">
         <p ref={lineRef} className="pixel-loader__line" />
         <p className="pixel-loader__count">
           <span ref={countRef}>0</span>

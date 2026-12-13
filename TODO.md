@@ -31,3 +31,7 @@ Each speck starts at a random point around the screen edge and spirals one or tw
 - [x] Add a 0% to 100% counter and a random line under it on each visit, and bring the loader's dust in as separate streams from different directions that whirl into one.
 
 The counter follows the animation and reaches 100% with the sharp photo; the line is picked from `LOADER_LINES` in `pixel-loader.tsx`. Five streams start from different sides a little after one another and merge into one counter-clockwise whirl. Verified at 1440×900 and 390×844 with no console errors. Typecheck and production build pass.
+
+- [x] Make the loader photo smaller and move a small counter and the random line right under it, as wide as the photo, using Haneen's own lines.
+
+The photo now fits inside 42% of the screen height. The caption row (line left, counter right) is positioned from the photo's measured size, so it stays attached on every screen. Verified at 1440×900 and 390×844 with no console errors. Typecheck and production build pass.
