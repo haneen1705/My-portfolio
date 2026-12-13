@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/data/site";
-import { MotionControl } from "@/components/motion-control";
+import { pixelSwap, scrambleText } from "@/components/about-effects";
 
 /* The About page in two acts, played by scrolling.
    Act 1: a pinned hero — a giant discipline word running behind Haneen and
@@ -29,10 +29,44 @@ type Discipline = {
 };
 
 const DEFAULT_PHOTO = {
-  src: "/assets/loader-portrait.webp",
+  src: "/assets/about/about-pluto.webp",
   width: 1600,
   height: 1348,
   alt: "Haneen sitting cross-legged beside her black cat, Pluto",
+};
+
+/* Black-and-white cut-outs (public/assets/about/). */
+const PHOTOS = {
+  talk: {
+    src: "/assets/about/about-talk.webp",
+    width: 298,
+    height: 855,
+    alt: "Haneen speaking at a product design meetup",
+  },
+  garage: {
+    src: "/assets/about/about-garage.webp",
+    width: 814,
+    height: 1800,
+    alt: "Haneen standing in a red puffer jacket, hands in pockets",
+  },
+  city: {
+    src: "/assets/about/about-city.webp",
+    width: 692,
+    height: 1800,
+    alt: "Haneen standing in the street in front of an old arcaded building",
+  },
+  laptop: {
+    src: "/assets/about/about-laptop.webp",
+    width: 628,
+    height: 971,
+    alt: "Haneen holding up a laptop showing MentorLink, her hackathon project",
+  },
+  bench: {
+    src: "/assets/about/about-bench.webp",
+    width: 1146,
+    height: 1800,
+    alt: "Haneen on a sunny bench with a ginger and white cat asleep on her lap",
+  },
 };
 
 const DISCIPLINES: Discipline[] = [
@@ -41,6 +75,7 @@ const DISCIPLINES: Discipline[] = [
     word: "PRODUCT",
     title: "From idea to shipped.",
     line: "Problems first, pixels second: products shaped around the people who will actually use them.",
+    photo: PHOTOS.talk,
   },
   {
     label: "UI / UX Design",
@@ -53,24 +88,28 @@ const DISCIPLINES: Discipline[] = [
     word: "WEB",
     title: "First impressions that stay.",
     line: "A clear story, expressive visuals and a little chaos exactly where it counts.",
+    photo: PHOTOS.garage,
   },
   {
     label: "Graphic Design",
     word: "GRAPHIC",
     title: "Quiet details, loud ideas.",
     line: "Posters, layouts and visuals that make you pause, look closer and feel something.",
+    photo: PHOTOS.city,
   },
   {
     label: "Branding",
     word: "BRANDING",
     title: "A look with a personality.",
     line: "Identities built as a system, so every screen, post and print still feels like the same voice.",
+    photo: PHOTOS.bench,
   },
   {
     label: "Vibe Coding",
     word: "VIBE CODING",
     title: "Designs that actually run.",
     line: "Taking my own designs from Figma to a working build, with AI as a fast pair of hands.",
+    photo: PHOTOS.laptop,
   },
 ];
 
@@ -100,6 +139,11 @@ export function AboutScene() {
   const floodRef = useRef<HTMLDivElement>(null);
   const tilesRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
+  const bandRef = useRef<HTMLDivElement>(null);
+  const figureRef = useRef<HTMLDivElement>(null);
+  const swapRef = useRef<HTMLCanvasElement>(null);
+  const shownWord = useRef(DISCIPLINES[0].word);
+  const shownPhoto = useRef(DEFAULT_PHOTO.src);
   const [active, setActive] = useState(0);
   const [live, setLive] = useState(false);
   const [still, setStill] = useState(false); // paused or covered: no autoplay
@@ -172,6 +216,9 @@ export function AboutScene() {
       }
       const covered = progress >= FILL * 0.85;
       stage.classList.toggle("is-covered", covered);
+      /* The fixed header turns ink-dark only while lime is behind it. */
+      const box = scene.getBoundingClientRect();
+      document.body.classList.toggle("on-lime", covered && box.bottom > 120);
       tilesBox.classList.toggle("on", progress > FILL * 0.5);
       copy.classList.toggle("on", progress > COPY_AT);
       setStill(covered || root.dataset.motion === "off");
@@ -205,6 +252,7 @@ export function AboutScene() {
       motionObserver.disconnect();
       flood.innerHTML = "";
       stage.classList.remove("is-covered");
+      document.body.classList.remove("on-lime");
       tilesBox.classList.remove("on");
       copy.classList.remove("on");
       tiles.forEach((el) => (el.style.transform = ""));
@@ -233,6 +281,65 @@ export function AboutScene() {
     return () => window.clearTimeout(timer);
   }, [still, active]);
 
+  /* The band's word: letters scramble from the old word to the new one. */
+  useEffect(() => {
+    const band = bandRef.current;
+    if (!band) return;
+    const spans = Array.from(
+      band.querySelectorAll<HTMLSpanElement>(".about-band-half > span"),
+    );
+    const write = (t: string) => spans.forEach((el) => (el.textContent = t));
+    const to = DISCIPLINES[active].word;
+    const from = shownWord.current;
+    shownWord.current = to;
+    if (from === to) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || document.documentElement.dataset.motion === "off") {
+      write(to);
+      return;
+    }
+    return scrambleText(write, from, to);
+  }, [active]);
+
+  /* The portrait: a pixel swap from the old photo to the new one. */
+  useEffect(() => {
+    const fig = figureRef.current;
+    const cv = swapRef.current;
+    if (!fig || !cv) return;
+    const to = (DISCIPLINES[active].photo ?? DEFAULT_PHOTO).src;
+    const from = shownPhoto.current;
+    shownPhoto.current = to;
+    const imgs = Array.from(fig.querySelectorAll<HTMLImageElement>("img"));
+    const show = (src: string) =>
+      imgs.forEach((im) => im.classList.toggle("is-live", im.dataset.src === src));
+    const clear = () => cv.getContext("2d")?.clearRect(0, 0, cv.width, cv.height);
+    if (from === to) return;
+    const a = imgs.find((im) => im.dataset.src === from);
+    const b = imgs.find((im) => im.dataset.src === to);
+    const ready = (im?: HTMLImageElement) => !!im && im.complete && im.naturalWidth > 0;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || document.documentElement.dataset.motion === "off" || !ready(a) || !ready(b)) {
+      clear();
+      show(to);
+      return;
+    }
+    fig.classList.add("is-swapping");
+    show(to);
+    const bg = getComputedStyle(document.documentElement).getPropertyValue("--background").trim() || "#191918";
+    const cancel = pixelSwap(cv, a!, b!, bg, () => {
+      fig.classList.remove("is-swapping");
+      /* the canvas keeps the finished frame (same pixels as the photo under
+         it) until the next swap, so nothing can blink at the hand-over */
+    });
+    const onResize = () => clear();
+    window.addEventListener("resize", onResize);
+    return () => {
+      cancel();
+      fig.classList.remove("is-swapping");
+      window.removeEventListener("resize", onResize);
+    };
+  }, [active]);
+
   /* Keyboard users tabbing into the copy before it has faded in: scroll the
      scene far enough that it is shown. */
   const revealCopy = () => {
@@ -259,37 +366,14 @@ export function AboutScene() {
         className={`about-stage${still ? " is-still" : ""}`}
         aria-labelledby="about-page-title"
       >
-        <div className="about-bar">
-          <Link className="about-bar-logo" href="/" aria-label="Haneen home">
-            <img
-              src="/assets/609d0.svg"
-              width="132"
-              height="78"
-              alt="HM, with a black cat"
-            />
-          </Link>
-          <nav aria-label="Main navigation">
-            <Link href="/">Home</Link>
-            <Link href="/work">Work</Link>
-            <Link href="/#contact">Contact</Link>
-          </nav>
-          <div className="about-bar-role">
-            <p>Product Designer</p>
-            <p>
-              {site.name}, design’s <span>black cat</span>
-            </p>
-          </div>
-          <MotionControl />
-        </div>
-
         <div className="about-hero">
-          <div className="about-band" aria-hidden="true">
-            <div className="about-band-row" key={d.word}>
+          <div className="about-band" aria-hidden="true" ref={bandRef}>
+            <div className="about-band-row">
               {[0, 1].map((half) => (
                 <span className="about-band-half" key={half}>
                   {words.map((n) => (
                     <span key={n} className={n % 2 ? "lime" : ""}>
-                      {d.word}
+                      {DISCIPLINES[0].word}
                     </span>
                   ))}
                 </span>
@@ -297,11 +381,12 @@ export function AboutScene() {
             </div>
           </div>
 
-          <div className="about-figure">
+          <div className="about-figure" ref={figureRef}>
             {photos.map((p) => (
               <Image
                 key={p.src}
-                className={p.src === photo.src ? "is-live" : ""}
+                data-src={p.src}
+                className={p.src === DEFAULT_PHOTO.src ? "is-live" : ""}
                 src={p.src}
                 alt={p.src === photo.src ? p.alt : ""}
                 aria-hidden={p.src === photo.src ? undefined : true}
@@ -309,9 +394,10 @@ export function AboutScene() {
                 height={p.height}
                 priority={p.src === DEFAULT_PHOTO.src}
                 quality={90}
-                sizes="(max-width: 700px) 120vw, 75vh"
+                sizes="(max-width: 700px) 100vw, 60vw"
               />
             ))}
+            <canvas ref={swapRef} className="about-swap" aria-hidden="true" />
           </div>
 
           <div className="about-disc">
@@ -386,7 +472,7 @@ export function AboutScene() {
             <p>work fast, live slow.</p>
           </div>
           <div className="about-copy-actions">
-            <Link className="about-cta" href="/#contact">
+            <Link className="about-cta" href="#contact">
               Let’s talk <span aria-hidden="true">↗</span>
             </Link>
             <Link className="about-cta ghost" href="/work">

@@ -1614,70 +1614,31 @@ html[data-loader="run"] body {
   height: 100svh;
   min-height: 560px;
 }
-.about-bar {
-  position: absolute;
-  z-index: 30;
-  top: 40px;
-  left: 6.944%;
-  right: 6.944%;
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
-  align-items: center;
-  gap: 48px;
-  transition: color 0.3s;
+/* While the lime field sits behind the fixed header, it turns ink-dark and
+   drops its dark scrim. */
+.header:before,
+.header .role,
+.header nav a,
+.header .logo img {
+  transition:
+    color 0.3s,
+    opacity 0.3s,
+    filter 0.3s;
 }
-.about-bar-logo img {
-  width: 110px;
-  height: auto;
-  transition: filter 0.3s;
+body.on-lime .header:before {
+  opacity: 0;
 }
-.about-bar nav {
-  display: flex;
-  gap: 36px;
-  font-size: 20px;
-  letter-spacing: -1.2px;
-}
-.about-bar-role {
-  text-align: right;
-}
-.about-bar-role p:first-child {
-  font:
-    24px var(--font-display),
-    sans-serif;
-  letter-spacing: -0.5px;
-}
-.about-bar-role p + p {
-  margin-top: 4px;
-  font-size: 15px;
-  color: var(--muted);
-  transition: color 0.3s;
-}
-.about-bar-role span {
-  color: var(--accent);
-  transition: color 0.3s;
-}
-.about-bar .motion-control {
-  min-height: 44px;
-  padding: 8px 16px;
-  font-size: 15px;
-}
-/* On the lime field the bar turns ink-dark. */
-.about-stage.is-covered .about-bar {
+body.on-lime .header .role,
+body.on-lime .header nav a {
   color: var(--background);
 }
-.about-stage.is-covered .about-bar a:hover {
-  color: var(--background);
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-.about-stage.is-covered .about-bar-role p + p,
-.about-stage.is-covered .about-bar-role span {
-  color: #191918cc;
-}
-.about-stage.is-covered .about-bar-logo img {
+body.on-lime .header .logo img {
   filter: brightness(0);
 }
-.about-stage.is-covered :focus-visible {
+body.on-lime .header .hamburger-lines i {
+  background: var(--background);
+}
+body.on-lime .header :focus-visible {
   outline-color: var(--background);
 }
 
@@ -1710,9 +1671,7 @@ html[data-loader="run"] body {
     sans-serif;
   letter-spacing: -0.02em;
   white-space: nowrap;
-  animation:
-    about-band-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both,
-    about-band-run 26s linear infinite;
+  animation: about-band-run 26s linear infinite;
 }
 .about-band-half {
   display: flex;
@@ -1728,19 +1687,13 @@ html[data-loader="run"] body {
     transform: translateX(-50%);
   }
 }
-@keyframes about-band-in {
-  from {
-    opacity: 0;
-  }
-}
 .about-figure {
   position: absolute;
   z-index: 2;
+  top: 20svh;
   bottom: 0;
-  left: 50%;
-  height: 64svh;
-  aspect-ratio: 1600 / 1348;
-  transform: translateX(-50%);
+  left: 24%;
+  right: 24%;
   pointer-events: none;
 }
 .about-figure img {
@@ -1751,10 +1704,19 @@ html[data-loader="run"] body {
   object-fit: contain;
   object-position: bottom center;
   opacity: 0;
-  transition: opacity 0.5s;
 }
 .about-figure img.is-live {
   opacity: 1;
+}
+/* While the pixel swap runs, the canvas draws both portraits. */
+.about-figure.is-swapping img {
+  opacity: 0;
+}
+.about-swap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .about-disc,
 .about-now {
@@ -1990,7 +1952,6 @@ html[data-motion="off"] .about-band-row {
   animation-play-state: paused;
 }
 html[data-motion="off"] .about-flood i,
-html[data-motion="off"] .about-figure img,
 html[data-motion="off"] .about-now p {
   transition: none;
   animation: none;
@@ -2000,41 +1961,9 @@ html[data-motion="off"] .about-now p {
   .about-now p {
     animation: none;
   }
-  .about-figure img {
-    transition: none;
-  }
 }
 
-@media (max-width: 1100px) {
-  .about-bar nav {
-    display: none;
-  }
-  .about-bar {
-    grid-template-columns: auto 1fr auto;
-  }
-}
 @media (max-width: 700px) {
-  .about-bar {
-    top: 20px;
-    left: 6%;
-    right: 6%;
-    grid-template-columns: auto 1fr auto;
-    gap: 12px;
-  }
-  .about-bar-logo img {
-    width: 80px;
-  }
-  .about-bar-role p:first-child {
-    font-size: 17px;
-  }
-  .about-bar-role p + p {
-    display: none;
-  }
-  .about-bar .motion-control {
-    min-height: 40px;
-    padding: 6px 12px;
-    font-size: 13px;
-  }
   .about-disc,
   .about-now {
     bottom: auto;
@@ -2083,9 +2012,9 @@ html[data-motion="off"] .about-now p {
     font-size: 25vw;
   }
   .about-figure {
-    height: auto;
-    width: 112vw;
-    max-height: 48svh;
+    top: 44svh;
+    left: 0;
+    right: 0;
   }
   .about-tile {
     width: calc(var(--s) / 9 * 1vw);
