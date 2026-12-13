@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 
 /*
  * Page loader: the portrait of Haneen and her cat forms out of pixel dust,
- * like a disintegration played in reverse. Tiny particles fly in from every
- * side, orbit around the photo in a spiral and settle into place, then the
+ * like a disintegration played in reverse. Tiny particles fly in as separate
+ * streams from different sides, merge into one whirl around the photo and
+ * settle into place, then the
  * sharp photo fades in under them and the loader fades out to the site.
  *
  * It plays on every page load (about three seconds). An inline script in the
@@ -25,8 +26,8 @@ const MAX_WIDTH = 0.82;
 const PARTICLE = 3;
 
 // Timeline, about 3 s in total.
-const STAGGER = 400; // particles set off at random times within this window
-const FLIGHT = 1700; // each particle's spiral from the edge to its place
+const STAGGER = 550; // particles set off at random times within this window
+const FLIGHT = 1600; // each particle's spiral from the edge to its place
 const SHARPEN = 300; // sharp photo fades in over the settled dust
 const HOLD = 150; // time the photo stays before the loader fades
 const FADE = 450;
@@ -34,6 +35,28 @@ const MAX_WAIT = 8000; // never block the site longer than this for `load`
 
 // Spiral: share of particles that make two full extra turns instead of one.
 const DOUBLE_TURN = 0.35;
+
+// Streams: the dust arrives as this many separate arms from different sides,
+// each setting off a little after the last.
+const STREAMS = 5;
+const STREAM_WIDTH = 0.3; // angular spread of one stream, in radians
+const STREAM_GAP = 90; // ms between one stream's start and the next
+
+// One of these is shown at random under the counter on each visit.
+export const LOADER_LINES = [
+  "Gathering a little chaos…",
+  "Adding a lot of intention…",
+  "Waking up the cat…",
+  "Herding pixels into place…",
+  "Convincing the cat to sit still…",
+  "Aligning everything to the grid (mostly)…",
+  "Pouring another coffee…",
+  "Sketching, erasing, sketching again…",
+  "Choosing the perfect shade of lime…",
+  "Kerning letters nobody will notice…",
+  "Moving one pixel to the left…",
+  "Working fast, living slow…",
+];
 
 export const pixelLoaderBootScript = `document.documentElement.dataset.loader="run";`;
 
@@ -44,6 +67,8 @@ const TAU = Math.PI * 2;
 export function PixelLoader() {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const countRef = useRef<HTMLSpanElement>(null);
+  const lineRef = useRef<HTMLParagraphElement>(null);
   const [mounted, setMounted] = useState(true);
 
   useEffect(() => {
@@ -63,6 +88,19 @@ export function PixelLoader() {
 
     let raf = 0;
     let cancelled = false;
+    let shown = -1;
+    const setCount = (value: number) => {
+      const n = Math.max(0, Math.min(100, Math.round(value)));
+      if (n !== shown && countRef.current) {
+        countRef.current.textContent = String(n);
+        shown = n;
+      }
+    };
+    if (lineRef.current) {
+      lineRef.current.textContent =
+        LOADER_LINES[Math.floor(Math.random() * LOADER_LINES.length)];
+      lineRef.current.classList.add("is-visible");
+    }
     const timers: number[] = [];
     const reduced =
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
@@ -80,10 +118,13 @@ export function PixelLoader() {
       // Unlock the page as the fade starts so it feels instant.
       html.dataset.loader = "leaving";
       timers.push(
-        window.setTimeout(() => {
-          html.dataset.loader = "done";
-          setMounted(false);
-        }, reduced ? 250 : FADE),
+        window.setTimeout(
+          () => {
+            html.dataset.loader = "done";
+            setMounted(false);
+          },
+          reduced ? 250 : FADE,
+        ),
       );
     }
 
@@ -127,6 +168,7 @@ export function PixelLoader() {
 
       if (reduced) {
         drawPhoto(1);
+        setCount(100);
         pageLoaded.then(() => timers.push(window.setTimeout(fadeOut, 600)));
         return;
       }
@@ -151,6 +193,13 @@ export function PixelLoader() {
       const radius0 = new Float32Array(max);
       const turn = new Float32Array(max);
       const radius1 = new Float32Array(max);
+      const streamAngle = Array.from(
+        { length: STREAMS },
+        (_, i) => (i / STREAMS) * TAU + (Math.random() - 0.5) * 0.6,
+      );
+      const streamOrder = streamAngle
+        .map((_, i) => i)
+        .sort(() => Math.random() - 0.5);
       const delay = new Float32Array(max);
       const from = new Float32Array(max * 3);
       const to = new Float32Array(max * 4);
@@ -170,16 +219,21 @@ export function PixelLoader() {
           const fy = oy + y * PARTICLE - cy;
           const targetAngle = Math.atan2(fy, fx);
           radius1[count] = Math.hypot(fx, fy);
-          // Start anywhere around the screen edge, some from further out.
-          angle0[count] = Math.random() * TAU;
-          radius0[count] = edge * (0.7 + Math.random() * 0.6);
+          // Start in one of the streams beyond the screen edge, strung out
+          // along it like a comet's tail.
+          const stream = (Math.random() * STREAMS) | 0;
+          const spread = (Math.random() + Math.random() - 1) * STREAM_WIDTH;
+          angle0[count] = streamAngle[stream] + spread;
+          radius0[count] = edge * (0.55 + Math.random() * 0.7);
           // Always turn the same way (counter-clockwise on screen), so the
           // dust reads as one swirl, by a different amount per particle.
           let delta = (targetAngle - angle0[count]) % TAU;
           if (delta > 0) delta -= TAU;
           // Extra turns must be whole revolutions to end on the target.
           turn[count] = delta - TAU * (Math.random() < DOUBLE_TURN ? 2 : 1);
-          delay[count] = Math.random() * STAGGER;
+          delay[count] =
+            streamOrder[stream] * STREAM_GAP +
+            Math.random() * (STAGGER - STREAM_GAP * (STREAMS - 1));
           const lime = grey > 150;
           const shade = 0.55 + (0.45 * grey) / 255;
           from[count * 3] = lime ? ACCENT[0] * shade : grey;
@@ -221,7 +275,7 @@ export function PixelLoader() {
           const rad = radius0[k] + (radius1[k] - radius0[k]) * e;
           const px = (cx + Math.cos(a) * rad) | 0;
           const py = (cy + Math.sin(a) * rad) | 0;
-          const alpha = Math.min(1, p * 1.6) * to[k * 4 + 3] * 255;
+          const alpha = Math.min(1, p * 3) * to[k * 4 + 3] * 255;
           // Colour lags behind position so the lime and grey stay visible.
           const c = p >= 1 ? 1 : p * p;
           const r = from[k * 3] + (to[k * 4] - from[k * 3]) * c;
@@ -251,6 +305,10 @@ export function PixelLoader() {
         // The sharp photo fades in over the settled dust.
         const s = (t - travelEnd) / SHARPEN;
         if (s > 0) drawPhoto(Math.min(1, s));
+
+        // The counter follows the animation and hits 100 with the sharp photo.
+        const progress = Math.min(1, t / (travelEnd + SHARPEN));
+        setCount(100 * (1 - Math.pow(1 - progress, 1.6)));
 
         if (s < 1) raf = requestAnimationFrame(tick);
         else
@@ -283,6 +341,13 @@ export function PixelLoader() {
         aria-hidden="true"
       />
       <span className="visually-hidden">Loading Haneen&apos;s portfolio</span>
+      <div className="pixel-loader__meta" aria-hidden="true">
+        <p ref={lineRef} className="pixel-loader__line" />
+        <p className="pixel-loader__count">
+          <span ref={countRef}>0</span>
+          <span className="pixel-loader__percent">%</span>
+        </p>
+      </div>
     </div>
   );
 }
