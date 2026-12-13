@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 
 /*
- * Page loader: the portrait of Haneen and her cat forms out of drifting pixel
- * dust, like a disintegration played in reverse. Tiny particles blow in from
- * the right and settle left to right into the photo, then the sharp photo
- * fades in under them and the loader fades out to the site.
+ * Page loader: the portrait of Haneen and her cat forms out of pixel dust,
+ * like a disintegration played in reverse. Tiny particles fly in from every
+ * side, orbit around the photo in a spiral and settle into place, then the
+ * sharp photo fades in under them and the loader fades out to the site.
  *
- * It plays on every page load (about four seconds). An inline script in the
+ * It plays on every page load (about three seconds). An inline script in the
  * layout sets <html data-loader="run"> before first paint, so the overlay
  * covers the page immediately and never shows when JavaScript is off.
  */
@@ -24,21 +24,22 @@ const MAX_WIDTH = 0.82;
 // Particle size in CSS pixels once it has landed.
 const PARTICLE = 3;
 
-// Timeline, about 4 s in total.
-const SWEEP = 1700; // time for the assembly front to cross the photo
-const FLIGHT = 1300; // each particle's flight from dust to its place
-const SHARPEN = 450; // sharp photo fades in over the settled dust
-const HOLD = 300; // time the photo stays before the loader fades
-const FADE = 600;
+// Timeline, about 3 s in total.
+const STAGGER = 400; // particles set off at random times within this window
+const FLIGHT = 1700; // each particle's spiral from the edge to its place
+const SHARPEN = 300; // sharp photo fades in over the settled dust
+const HOLD = 150; // time the photo stays before the loader fades
+const FADE = 450;
 const MAX_WAIT = 8000; // never block the site longer than this for `load`
 
-// Room around the photo that the dust drifts through.
-const DRIFT_X = 420;
-const DRIFT_Y = 130;
+// Spiral: share of particles that make two full extra turns instead of one.
+const DOUBLE_TURN = 0.35;
 
 export const pixelLoaderBootScript = `document.documentElement.dataset.loader="run";`;
 
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
+const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
+const TAU = Math.PI * 2;
 
 export function PixelLoader() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -139,13 +140,17 @@ export function PixelLoader() {
       sctx.drawImage(img, 0, 0, cols, rows);
       const data = sctx.getImageData(0, 0, cols, rows).data;
 
-      // Particles live in flat typed arrays: target, drift offset, delay,
-      // start colour (lime or grey) and final colour.
+      // Particles live in flat typed arrays, in polar coordinates around the
+      // photo's centre: start angle and radius, how far they turn, target
+      // radius, delay, start colour (lime or grey) and final colour.
+      const cx = ox + w / 2;
+      const cy = oy + h / 2;
+      const edge = Math.hypot(vw, vh) / 2;
       const max = cols * rows;
-      const tx = new Float32Array(max);
-      const ty = new Float32Array(max);
-      const dx = new Float32Array(max);
-      const dy = new Float32Array(max);
+      const angle0 = new Float32Array(max);
+      const radius0 = new Float32Array(max);
+      const turn = new Float32Array(max);
+      const radius1 = new Float32Array(max);
       const delay = new Float32Array(max);
       const from = new Float32Array(max * 3);
       const to = new Float32Array(max * 4);
@@ -160,15 +165,21 @@ export function PixelLoader() {
           const g = data[i + 1];
           const b = data[i + 2];
           const grey = 0.299 * r + 0.587 * g + 0.114 * b;
-          tx[count] = x * PARTICLE;
-          ty[count] = y * PARTICLE;
-          // Dust blows in from the right and a little above, like wind.
-          const spread = 0.35 + Math.random() * 0.65;
-          dx[count] = (80 + Math.random() * 300) * spread;
-          dy[count] = (-110 + Math.random() * 140) * spread;
-          // The front sweeps left to right, ragged at the edge.
-          delay[count] =
-            (x / cols) * SWEEP * 0.85 + Math.random() * SWEEP * 0.3;
+          // Target, relative to the centre of the photo.
+          const fx = ox + x * PARTICLE - cx;
+          const fy = oy + y * PARTICLE - cy;
+          const targetAngle = Math.atan2(fy, fx);
+          radius1[count] = Math.hypot(fx, fy);
+          // Start anywhere around the screen edge, some from further out.
+          angle0[count] = Math.random() * TAU;
+          radius0[count] = edge * (0.7 + Math.random() * 0.6);
+          // Always turn the same way (counter-clockwise on screen), so the
+          // dust reads as one swirl, by a different amount per particle.
+          let delta = (targetAngle - angle0[count]) % TAU;
+          if (delta > 0) delta -= TAU;
+          // Extra turns must be whole revolutions to end on the target.
+          turn[count] = delta - TAU * (Math.random() < DOUBLE_TURN ? 2 : 1);
+          delay[count] = Math.random() * STAGGER;
           const lime = grey > 150;
           const shade = 0.55 + (0.45 * grey) / 255;
           from[count * 3] = lime ? ACCENT[0] * shade : grey;
@@ -182,12 +193,10 @@ export function PixelLoader() {
         }
       }
 
-      // Particles are written straight into a pixel buffer covering the photo
-      // and the area the dust drifts through, then drawn in one call.
-      const bx = Math.max(0, ox);
-      const by = Math.max(0, oy - DRIFT_Y);
-      const bw = Math.min(vw - bx, w + DRIFT_X);
-      const bh = Math.min(vh - by, h + DRIFT_Y * 2);
+      // Particles are written straight into a screen-sized pixel buffer,
+      // then drawn in one call.
+      const bw = Math.ceil(vw);
+      const bh = Math.ceil(vh);
       const buffer = document.createElement("canvas");
       buffer.width = bw;
       buffer.height = bh;
@@ -195,7 +204,7 @@ export function PixelLoader() {
       const frame = bctx.createImageData(bw, bh);
       const pixels = frame.data;
 
-      const travelEnd = SWEEP * 1.15 + FLIGHT;
+      const travelEnd = STAGGER + FLIGHT;
       const start = performance.now();
 
       function tick(now: number) {
@@ -204,13 +213,14 @@ export function PixelLoader() {
         for (let k = 0; k < count; k++) {
           const p = (t - delay[k]) / FLIGHT;
           if (p <= 0) continue;
-          const e = p >= 1 ? 1 : easeOutCubic(p);
-          const inv = 1 - e;
-          // A little sway on the way in so the dust doesn't fly in lines.
-          const px = (ox - bx + tx[k] + dx[k] * inv) | 0;
-          const py =
-            (oy - by + ty[k] + dy[k] * inv + Math.sin(p * 6 + k) * 6 * inv) |
-            0;
+          const e = p >= 1 ? 1 : easeOutQuart(p);
+          // Spiral in: a fast swirl around the photo, then a long settle. The
+          // angle settles a little sooner than the radius so the silhouette
+          // shows while the dust is still tightening.
+          const a = angle0[k] + turn[k] * (p >= 1 ? 1 : easeOutQuint(p));
+          const rad = radius0[k] + (radius1[k] - radius0[k]) * e;
+          const px = (cx + Math.cos(a) * rad) | 0;
+          const py = (cy + Math.sin(a) * rad) | 0;
           const alpha = Math.min(1, p * 1.6) * to[k * 4 + 3] * 255;
           // Colour lags behind position so the lime and grey stay visible.
           const c = p >= 1 ? 1 : p * p;
@@ -236,7 +246,7 @@ export function PixelLoader() {
         bctx.putImageData(frame, 0, 0);
         ctx!.clearRect(0, 0, vw, vh);
         ctx!.imageSmoothingEnabled = false;
-        ctx!.drawImage(buffer, bx, by);
+        ctx!.drawImage(buffer, 0, 0);
 
         // The sharp photo fades in over the settled dust.
         const s = (t - travelEnd) / SHARPEN;

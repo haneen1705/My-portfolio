@@ -23,3 +23,7 @@ Added a canvas loader that pixel-sorts each row of the photo by brightness, slid
 - [x] Rework the loader after review: smaller photo (fits inside 60% of the screen height, whole photo visible, cat included on phones), slower (about four seconds), and forming out of drifting pixel dust like a reversed disintegration.
 
 Particles start as lime and grey specks to the right of the photo, blow in on a ragged left-to-right front, grow from 1 px to 3 px as they land and take on the photo's colours, then the sharp photo fades in. Verified at 1440×900 and 390×844 with no console errors. Typecheck and production build pass.
+
+- [x] Make the loader's particles fly in from every direction, revolve around the photo and spiral into place, a bit faster (about three seconds).
+
+Each speck starts at a random point around the screen edge and spirals one or two full turns around the photo's centre while closing in, so the dust reads as one swirl that tightens into the silhouette. Verified at 1440×900 and 390×844 with no console errors. Typecheck and production build pass.
