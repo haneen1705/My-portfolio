@@ -35,3 +35,7 @@ The counter follows the animation and reaches 100% with the sharp photo; the lin
 - [x] Make the loader photo smaller and move a small counter and the random line right under it, as wide as the photo, using Haneen's own lines.
 
 The photo now fits inside 42% of the screen height. The caption row (line left, counter right) is positioned from the photo's measured size, so it stays attached on every screen. Verified at 1440×900 and 390×844 with no console errors. Typecheck and production build pass.
+
+- [x] Fix the rough, badly cropped-looking edges of the loader photo and make it high quality.
+
+Re-exported the loader portrait at 1600 px from the original PNG with a cleaned cut-out (faint matte noise removed, edge pulled in 1 px and softened, light fringe colours replaced from the inside) and full-quality alpha. The square dust particles now fade out as the sharp photo fades in, so none stick out past its outline, and they land on exact pixels. Checked at 2× pixel density. Typecheck and production build pass.

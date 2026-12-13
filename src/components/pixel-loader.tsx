@@ -283,8 +283,8 @@ export function PixelLoader() {
           // shows while the dust is still tightening.
           const a = angle0[k] + turn[k] * (p >= 1 ? 1 : easeOutQuint(p));
           const rad = radius0[k] + (radius1[k] - radius0[k]) * e;
-          const px = (cx + Math.cos(a) * rad) | 0;
-          const py = (cy + Math.sin(a) * rad) | 0;
+          const px = Math.round(cx + Math.cos(a) * rad);
+          const py = Math.round(cy + Math.sin(a) * rad);
           const alpha = Math.min(1, p * 3) * to[k * 4 + 3] * 255;
           // Colour lags behind position so the lime and grey stay visible.
           const c = p >= 1 ? 1 : p * p;
@@ -309,12 +309,18 @@ export function PixelLoader() {
         }
         bctx.putImageData(frame, 0, 0);
         ctx!.clearRect(0, 0, vw, vh);
-        ctx!.imageSmoothingEnabled = false;
-        ctx!.drawImage(buffer, 0, 0);
 
-        // The sharp photo fades in over the settled dust.
+        // The sharp photo fades in as the dust fades out, so no square
+        // particle edges are left sticking out of its soft outline.
         const s = (t - travelEnd) / SHARPEN;
-        if (s > 0) drawPhoto(Math.min(1, s));
+        const sharp = Math.min(1, Math.max(0, s));
+        if (sharp < 1) {
+          ctx!.globalAlpha = 1 - sharp;
+          ctx!.imageSmoothingEnabled = false;
+          ctx!.drawImage(buffer, 0, 0);
+          ctx!.globalAlpha = 1;
+        }
+        if (sharp > 0) drawPhoto(sharp);
 
         // The counter follows the animation and hits 100 with the sharp photo.
         const progress = Math.min(1, t / (travelEnd + SHARPEN));
