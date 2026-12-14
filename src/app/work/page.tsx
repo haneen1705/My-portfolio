@@ -3,7 +3,7 @@ import { SiteFooter } from "@/components/site-footer";
 import Image from "next/image";
 import { getProjects } from "@/lib/projects";
 import { site } from "@/data/site";
-import { featuredProjects } from "@/data/featured-projects";
+import { workProjects } from "@/data/work-projects";
 import { WorkCluster } from "@/components/work-cluster";
 export default async function WorkPage() {
   const projects = await getProjects();
@@ -19,7 +19,7 @@ export default async function WorkPage() {
           <br />
           <span>A lot of intention.</span>
         </h1>
-        <WorkCluster items={featuredProjects} />
+        <WorkCluster items={workProjects} />
         {projects.length ? (
           <div className="projects">
             {projects.map((p) => (
