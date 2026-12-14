@@ -1,0 +1,49 @@
+import { featuredProjects, type FeaturedProject } from "@/data/featured-projects";
+
+/*
+ * Everything on /work: the home page's featured projects plus the ones that only
+ * live here. The covers for these three are placeholder title cards until Haneen
+ * sends real ones; descriptions come only from each project's own page.
+ */
+export const moreProjects: FeaturedProject[] = [
+  {
+    slug: "tadawena",
+    title: "Tadawena",
+    kind: "Healthcare · Website",
+    tags: "HEALTHCARE · WEBSITE",
+    description:
+      "The website of an Egyptian food-supplement maker, presenting its Vitamin D3 range and contract manufacturing.",
+    cover: "/assets/projects/tadawena.webp",
+    width: 900,
+    height: 1200,
+    alt: "Tadawena title card",
+    href: "https://tadawena.com",
+  },
+  {
+    slug: "focuslens",
+    title: "FocusLens",
+    kind: "EdTech · Web app",
+    tags: "EDTECH · WEB APP",
+    description:
+      "An adaptive study companion that guides students through focused sessions and shares progress summaries with parents.",
+    cover: "/assets/projects/focuslens.webp",
+    width: 900,
+    height: 1200,
+    alt: "FocusLens title card",
+    href: "https://focuslens-frontend.vercel.app/",
+  },
+  {
+    slug: "ophelia",
+    title: "Ophelia",
+    kind: "Luxury e-commerce · Web design",
+    tags: "LUXURY E-COMMERCE · WEB DESIGN",
+    description: "A luxury e-commerce experience.",
+    cover: "/assets/projects/ophelia.webp",
+    width: 900,
+    height: 1200,
+    alt: "Ophelia title card",
+    href: "https://www.behance.net/gallery/248183135/Ophelia-Luxury-E-Commerce-Experience",
+  },
+];
+
+export const workProjects: FeaturedProject[] = [...featuredProjects, ...moreProjects];
