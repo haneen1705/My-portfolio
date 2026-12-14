@@ -201,6 +201,27 @@ export function Testimonials() {
       </div>
 
       <div ref={stageRef} className="words-stage">
+        {/* Invisible copies of every open card, stacked: on phones the stage
+            takes the height of the tallest, so it never jumps on a swap. */}
+        <div className="words-sizer" aria-hidden="true">
+          {TESTIMONIALS.map((t) => (
+            <div key={t.name} className="words-sizer-card">
+              <div className="words-face" />
+              <div className="words-body">
+                <blockquote>
+                  {t.quote.map((para, k) => (
+                    <p key={k}>“{para}”</p>
+                  ))}
+                </blockquote>
+                <div className="words-who">
+                  <p className="words-name">{t.name}</p>
+                  <p className="words-title">{t.title}</p>
+                  {t.relation && <p className="words-rel">{t.relation}</p>}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
         {TESTIMONIALS.map((t, i) => {
           // signed distance from the active card, wrapped round the ring
           let d = i - active;

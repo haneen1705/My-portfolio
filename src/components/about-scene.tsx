@@ -120,16 +120,19 @@ const DISCIPLINES: Discipline[] = [
    per unit of progress, front = drawn over the copy (kept to the top band so
    they never sit on a paragraph). */
 const TILES = [
-  { src: "/assets/projects/yume.webp", x: 70, y: 52, s: 210, speed: -300, front: false, mx: 5, my: 89, ms: 26 },
-  { src: "/assets/projects/dukkan.webp", x: 84, y: 78, s: 170, speed: -220, front: false, mx: 39, my: 94, ms: 21 },
-  { src: "/assets/projects/zad.webp", x: 60, y: 88, s: 150, speed: -380, front: false, mx: 68, my: 91, ms: 26 },
-  { src: "/assets/projects/commerza.webp", x: 44, y: 8, s: 120, speed: -100, front: true, mx: 31, my: 12, ms: 21 },
-  { src: "/assets/projects/zeyphr.webp", x: 62, y: 18, s: 130, speed: -120, front: true, mx: 62, my: 13, ms: 24 },
+  { src: "/assets/projects/yume.webp", x: 70, y: 52, s: 210, speed: -300, front: false },
+  { src: "/assets/projects/dukkan.webp", x: 84, y: 78, s: 170, speed: -220, front: false },
+  { src: "/assets/projects/zad.webp", x: 60, y: 88, s: 150, speed: -380, front: false },
+  { src: "/assets/projects/commerza.webp", x: 44, y: 8, s: 120, speed: -100, front: true },
+  { src: "/assets/projects/zeyphr.webp", x: 62, y: 18, s: 130, speed: -120, front: true },
 ];
-/* mx / my / ms: where the tiles sit on a phone (<= 700px wide), in % of the
-   stage and vw: all five, in the empty bands above and below the copy, and
-   drifting a shorter distance (PHONE_TRAVEL) so they stay in view. */
-const PHONE_TRAVEL = 0.15;
+/* On a phone (<= 700px wide) the copy fills most of the screen, so the tiles
+   are laid out by measuring it: the two front tiles go in the gap between
+   the logo and the [/about] label, the others in the gap under the buttons.
+   They are sized to fit those gaps, drift only within them, and any that
+   don't fit are hidden, so no tile ever covers text or a button. */
+const PHONE_MAX_VW = 0.26;
+const PHONE_MIN_PX = 44;
 
 const photos = [
   DEFAULT_PHOTO,
@@ -182,6 +185,68 @@ export function AboutScene() {
     let cells: HTMLElement[] = [];
     let order: number[] = [];
     let tiles: HTMLElement[] = [];
+    let phoneSlack: number[] = []; // per tile: how far it may drift (px), phone only
+    let phone = false;
+
+    /* Fit the tiles into the empty bands around the copy on a phone. */
+    const layoutPhoneTiles = () => {
+      phone = window.innerWidth <= 700;
+      phoneSlack = tiles.map(() => 0);
+      if (!phone) {
+        tiles.forEach((el, n) => {
+          el.style.left = `${TILES[n].x}%`;
+          el.style.top = `${TILES[n].y}%`;
+          el.style.width = "";
+          el.hidden = false;
+        });
+        return;
+      }
+      const stageBox = stage.getBoundingClientRect();
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      const kids = Array.from(copy.children) as HTMLElement[];
+      if (!kids.length) return;
+      // offsetTop ignores the copy's fade-in transform
+      const firstTop = copy.offsetTop + kids[0].offsetTop;
+      const lastEl = kids[kids.length - 1];
+      const lastBottom = copy.offsetTop + lastEl.offsetTop + lastEl.offsetHeight;
+      const logo = document.querySelector(".header .logo, .header")?.getBoundingClientRect();
+      const gap = 10;
+      const bands = [
+        { from: (logo ? logo.bottom - stageBox.top : 90) + gap, to: firstTop - gap },
+        { from: lastBottom + gap * 1.5, to: h - gap },
+      ];
+      const groups = [
+        tiles.map((_, n) => n).filter((n) => TILES[n].front),
+        tiles.map((_, n) => n).filter((n) => !TILES[n].front),
+      ];
+      groups.forEach((group, b) => {
+        const band = bands[b];
+        const room = band.to - band.from;
+        let count = group.length;
+        let size = Math.min(room, w * PHONE_MAX_VW);
+        // fewer, if they don't fit side by side
+        while (count > 0 && count * size + (count + 1) * gap * 1.6 > w) count--;
+        if (size < PHONE_MIN_PX) count = 0;
+        const span = w / Math.max(1, count);
+        group.forEach((n, k) => {
+          const el = tiles[n];
+          if (k >= count) {
+            el.hidden = true;
+            return;
+          }
+          el.hidden = false;
+          // spread across the width, nudged up/down a little for rhythm
+          const x = span * k + (span - size) / 2;
+          const slack = Math.max(0, room - size);
+          const y = band.from + (k % 2 ? slack : slack * 0.35);
+          el.style.left = `${x.toFixed(1)}px`;
+          el.style.top = `${y.toFixed(1)}px`;
+          el.style.width = `${size.toFixed(1)}px`;
+          phoneSlack[n] = Math.min(slack, y - band.from);
+        });
+      });
+    };
     let queued = false;
     let lastFilled = -1;
 
@@ -203,6 +268,7 @@ export function AboutScene() {
       }
       tiles = Array.from(tilesBox.children) as HTMLElement[];
       lastFilled = -1;
+      layoutPhoneTiles();
     };
 
     const read = () => {
@@ -231,9 +297,10 @@ export function AboutScene() {
       setStill(covered || root.dataset.motion === "off");
 
       if (root.dataset.motion !== "off") {
-        const k = window.innerWidth <= 700 ? PHONE_TRAVEL : 1;
         tiles.forEach((el, n) => {
-          el.style.transform = `translate3d(0, ${(raw * TILES[n].speed * k).toFixed(1)}px, 0)`;
+          // phone: rise only within its own empty band
+          const dy = phone ? -Math.min(1, raw) * phoneSlack[n] : raw * TILES[n].speed;
+          el.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
         });
       }
     };
@@ -250,6 +317,10 @@ export function AboutScene() {
 
     build();
     read();
+    document.fonts?.ready.then(() => {
+      layoutPhoneTiles();
+      read();
+    });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     const motionObserver = new MutationObserver(read);
@@ -454,9 +525,6 @@ export function AboutScene() {
                   left: `${t.x}%`,
                   top: `${t.y}%`,
                   "--s": t.s,
-                  "--mx": `${t.mx}%`,
-                  "--my": `${t.my}%`,
-                  "--ms": t.ms,
                 } as React.CSSProperties
               }
             >
