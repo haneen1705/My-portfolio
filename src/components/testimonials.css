@@ -1,7 +1,7 @@
 /* "Words from the people" carousel. Own file, apart from globals.css. */
 .words {
   --W: min(860px, 74vw);
-  --H: 520px;
+  --H: 440px;
   padding: 120px 0 140px;
   overflow: clip;
 }
@@ -170,7 +170,7 @@
   margin-top: 10px;
 }
 .words-body blockquote p {
-  font-size: 16px;
+  font-size: clamp(18px, 1.6vw, 22px);
   line-height: 1.5;
   letter-spacing: -0.3px;
   color: #ecebe8;
@@ -239,7 +239,7 @@ html[data-motion="off"] .words-face {
 @media (max-width: 900px) {
   .words {
     --W: 82vw;
-    --H: 640px;
+    --H: 380px;
     padding: 96px 0 110px;
   }
   .words-head {
@@ -250,9 +250,26 @@ html[data-motion="off"] .words-face {
     font-size: 34px;
     gap: 12px;
   }
-  /* Phone: portrait on top, quote below; slips peek in at the edges. */
+  /* Phone: portrait on top, quote below; slips peek in at the edges.
+     The open card sits in the flow and grows to fit its whole quote, so
+     nothing is cut off; the stage takes its height from it. */
+  .words-stage {
+    height: auto;
+    min-height: var(--H);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
   .words-card.is-active {
+    position: relative;
+    top: auto;
+    left: auto;
     flex-direction: column;
+    height: auto;
+    transform: translateX(var(--drag));
+  }
+  .words-card.is-active .words-body blockquote {
+    overflow: visible;
   }
   .words-card.is-active .words-face {
     flex: 0 0 72px;
@@ -262,7 +279,7 @@ html[data-motion="off"] .words-face {
     padding: 14px 10px 10px;
   }
   .words-body blockquote p {
-    font-size: 15px;
+    font-size: 17px;
   }
   .words-card[data-d="1"],
   .words-card[data-d="-1"] {
