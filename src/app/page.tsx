@@ -7,6 +7,7 @@ import { ResumeLink } from "@/components/resume-link";
 import { ShootingStars } from "@/components/shooting-stars";
 import { RainOnGlass } from "@/components/rain-on-glass";
 import { SiteFooter } from "@/components/site-footer";
+import { Testimonials } from "@/components/testimonials";
 import { ServicesScroll } from "@/components/services-scroll";
 import { ProjectDeck } from "@/components/project-deck";
 import { featuredProjects } from "@/data/featured-projects";
@@ -150,6 +151,7 @@ export default function Home() {
         </section>
         <ProjectDeck items={featuredProjects} />
         <ServicesScroll />
+        <Testimonials />
         <SiteFooter home="#main" />
       </main>
       <TalkButton />
