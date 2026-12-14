@@ -3,6 +3,8 @@ import { SiteFooter } from "@/components/site-footer";
 import Image from "next/image";
 import { getProjects } from "@/lib/projects";
 import { site } from "@/data/site";
+import { featuredProjects } from "@/data/featured-projects";
+import { WorkCluster } from "@/components/work-cluster";
 export default async function WorkPage() {
   const projects = await getProjects();
   return (
@@ -17,6 +19,7 @@ export default async function WorkPage() {
           <br />
           <span>A lot of intention.</span>
         </h1>
+        <WorkCluster items={featuredProjects} />
         {projects.length ? (
           <div className="projects">
             {projects.map((p) => (
@@ -33,18 +36,13 @@ export default async function WorkPage() {
               </Link>
             ))}
           </div>
-        ) : (
-          <div className="empty-work">
-            <h2>Explore my work on Behance.</h2>
-            <p>
-              Case studies will be added here. In the meantime, take a look at
-              my portfolio.
-            </p>
-            <a className="button" href={site.socials[0].href}>
-              View my Behance ↗
-            </a>
-          </div>
-        )}
+        ) : null}
+        <p className="work-more">
+          More case studies live on{" "}
+          <a href={site.socials[0].href} target="_blank" rel="noreferrer">
+            Behance ↗
+          </a>
+        </p>
       </main>
       <SiteFooter />
     </>
