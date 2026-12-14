@@ -73,6 +73,11 @@ export function SiteFooter({ home = "/" }: { home?: string }) {
                 <Link href="/work">Work</Link>
               </li>
               <li>
+                <a href={home.startsWith("#") ? "#services" : "/#services"}>
+                  Services
+                </a>
+              </li>
+              <li>
                 <a href="#contact">Contact</a>
               </li>
             </ul>

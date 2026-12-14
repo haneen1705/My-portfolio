@@ -2209,10 +2209,10 @@ footer.site-footer {
   inset: 0;
   background: linear-gradient(
     #191918 0%,
-    #191918f2 18%,
-    #191918bf 40%,
-    #19191899 70%,
-    #19191880 100%
+    #191918f5 18%,
+    #191918d1 40%,
+    #191918b3 70%,
+    #1919189e 100%
   );
 }
 .site-footer > :not(.footer-film-wrap) {
@@ -2515,6 +2515,20 @@ footer.site-footer {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--accent);
+}
+/* Desktop: the pinned panel centres its content in a full screen, which left
+   a tall empty band under Projects. Drop the deck's bottom padding and pull
+   Services up by half a screen so [/services] sits ~120px below the deck.
+   The panel never takes clicks, so the deck's arrows stay usable under it. */
+@media (min-width: 901px) {
+  .projects-deck:has(+ .services) {
+    padding-bottom: 0;
+  }
+  .services {
+    margin-top: calc(180px - 50vh);
+    margin-top: calc(180px - 50svh);
+    pointer-events: none;
+  }
 }
 @media (max-width: 900px) {
   .services {
