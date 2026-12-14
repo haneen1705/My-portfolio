@@ -1,0 +1,12 @@
+/* Phones: show all five project tiles in the About flood, placed in the empty
+   bands above and below the copy (positions from TILES mx / my / ms in
+   about-scene.tsx) and larger, so each one is clearly seen as it drifts. */
+@media (max-width: 700px) {
+  .about-tiles .about-tile,
+  .about-tiles .about-tile:not(.front) {
+    display: block;
+    left: var(--mx) !important;
+    top: var(--my) !important;
+    width: calc(var(--ms) * 1vw);
+  }
+}

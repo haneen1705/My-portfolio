@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/data/site";
 import { pixelSwap, scrambleText } from "@/components/about-effects";
+import "./about-tiles-phone.css";
 
 /* The About page in two acts, played by scrolling.
    Act 1: a pinned hero — a giant discipline word running behind Haneen and
@@ -119,12 +120,16 @@ const DISCIPLINES: Discipline[] = [
    per unit of progress, front = drawn over the copy (kept to the top band so
    they never sit on a paragraph). */
 const TILES = [
-  { src: "/assets/projects/yume.webp", x: 70, y: 52, s: 210, speed: -300, front: false },
-  { src: "/assets/projects/dukkan.webp", x: 84, y: 78, s: 170, speed: -220, front: false },
-  { src: "/assets/projects/zad.webp", x: 60, y: 88, s: 150, speed: -380, front: false },
-  { src: "/assets/projects/commerza.webp", x: 44, y: 8, s: 120, speed: -100, front: true },
-  { src: "/assets/projects/zeyphr.webp", x: 62, y: 18, s: 130, speed: -120, front: true },
+  { src: "/assets/projects/yume.webp", x: 70, y: 52, s: 210, speed: -300, front: false, mx: 5, my: 89, ms: 26 },
+  { src: "/assets/projects/dukkan.webp", x: 84, y: 78, s: 170, speed: -220, front: false, mx: 39, my: 94, ms: 21 },
+  { src: "/assets/projects/zad.webp", x: 60, y: 88, s: 150, speed: -380, front: false, mx: 68, my: 91, ms: 26 },
+  { src: "/assets/projects/commerza.webp", x: 44, y: 8, s: 120, speed: -100, front: true, mx: 31, my: 12, ms: 21 },
+  { src: "/assets/projects/zeyphr.webp", x: 62, y: 18, s: 130, speed: -120, front: true, mx: 62, my: 13, ms: 24 },
 ];
+/* mx / my / ms: where the tiles sit on a phone (<= 700px wide), in % of the
+   stage and vw: all five, in the empty bands above and below the copy, and
+   drifting a shorter distance (PHONE_TRAVEL) so they stay in view. */
+const PHONE_TRAVEL = 0.15;
 
 const photos = [
   DEFAULT_PHOTO,
@@ -226,8 +231,9 @@ export function AboutScene() {
       setStill(covered || root.dataset.motion === "off");
 
       if (root.dataset.motion !== "off") {
+        const k = window.innerWidth <= 700 ? PHONE_TRAVEL : 1;
         tiles.forEach((el, n) => {
-          el.style.transform = `translate3d(0, ${(raw * TILES[n].speed).toFixed(1)}px, 0)`;
+          el.style.transform = `translate3d(0, ${(raw * TILES[n].speed * k).toFixed(1)}px, 0)`;
         });
       }
     };
@@ -448,6 +454,9 @@ export function AboutScene() {
                   left: `${t.x}%`,
                   top: `${t.y}%`,
                   "--s": t.s,
+                  "--mx": `${t.mx}%`,
+                  "--my": `${t.my}%`,
+                  "--ms": t.ms,
                 } as React.CSSProperties
               }
             >
