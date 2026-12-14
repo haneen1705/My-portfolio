@@ -80,9 +80,15 @@ export function MobileMenu({
             <Link href="/work" onClick={close}>
               Work
             </Link>
-            <a href={aboutHref ?? `${home}#about`} onClick={close}>
-              About
-            </a>
+            {aboutHref ? (
+              <a href={aboutHref} onClick={close}>
+                About
+              </a>
+            ) : (
+              <Link href="/about" onClick={close}>
+                About
+              </Link>
+            )}
             <a href={`${home}#contact`} onClick={close}>
               Contact
             </a>

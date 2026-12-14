@@ -34,7 +34,7 @@ export default function Home() {
           />
         </a>
         <nav aria-label="Main navigation">
-          <a href="#about">About</a>
+          <Link href="/about">About</Link>
           <Link href="/work">Work</Link>
           <a href="#contact">Contact</a>
           <ResumeLink />
