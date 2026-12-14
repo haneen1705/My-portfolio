@@ -8,6 +8,7 @@ import { ResumeLink } from "@/components/resume-link";
 import { ShootingStars } from "@/components/shooting-stars";
 import { RainOnGlass } from "@/components/rain-on-glass";
 import { NameReel } from "@/components/name-reel";
+import { ServicesScroll } from "@/components/services-scroll";
 import { ProjectDeck } from "@/components/project-deck";
 import { featuredProjects } from "@/data/featured-projects";
 
@@ -149,6 +150,7 @@ export default function Home() {
           </div>
         </section>
         <ProjectDeck items={featuredProjects} />
+        <ServicesScroll />
         <footer id="contact" className="site-footer">
           <div className="footer-film-wrap" aria-hidden="true">
             <canvas className="footer-film" />
@@ -159,12 +161,39 @@ export default function Home() {
               <h2>
                 Have a project? <span>Let’s talk.</span>
               </h2>
-              <a
-                className="button footer-cta-button"
-                href={site.email ? `mailto:${site.email}` : site.socials[1].href}
-              >
-                Work with me
-                <img src="/assets/aa06c.svg" width="24" height="24" alt="" />
+              <div className="footer-cta-actions">
+                <a
+                  className="button footer-cta-button"
+                  href={`mailto:${site.email}`}
+                >
+                  Work with me
+                  <img src="/assets/aa06c.svg" width="24" height="24" alt="" />
+                </a>
+                <a
+                  className="button button-secondary"
+                  href={`https://wa.me/${site.whatsapp}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  WhatsApp
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.4-4.1A8 8 0 1 1 20 11.6Z" />
+                    <path d="M9 8.8c0 3.3 2.9 6.2 6.2 6.2l1.1-1.4-1.9-1-.9.8a4.6 4.6 0 0 1-2.9-2.9l.8-.9-1-1.9Z" />
+                  </svg>
+                </a>
+              </div>
+              <a className="footer-email" href={`mailto:${site.email}`}>
+                {site.email}
               </a>
             </div>
             <nav className="footer-links" aria-label="Footer">

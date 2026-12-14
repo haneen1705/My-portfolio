@@ -1,7 +1,9 @@
 export const site = {
   name: "Haneen Al-Metwally",
-  // Add your address to activate direct email contact.
-  email: "",
+  // Direct email contact (footer, Let's talk button, mobile menu).
+  email: "haneenalmetwally.wrk@gmail.com",
+  // WhatsApp number in international format, digits only (wa.me link).
+  whatsapp: "201554800088",
   socials: [
     {
       name: "Behance",
