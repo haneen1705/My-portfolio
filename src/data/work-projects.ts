@@ -2,8 +2,8 @@ import { featuredProjects, type FeaturedProject } from "@/data/featured-projects
 
 /*
  * Everything on /work: the home page's featured projects plus the ones that only
- * live here. The covers for these three are placeholder title cards until Haneen
- * sends real ones; descriptions come only from each project's own page.
+ * live here. Tadawena and Ophelia still use placeholder title cards until their
+ * Behance covers come in; descriptions come only from each project's own page.
  */
 export const moreProjects: FeaturedProject[] = [
   {
@@ -26,10 +26,10 @@ export const moreProjects: FeaturedProject[] = [
     tags: "EDTECH · WEB APP",
     description:
       "An adaptive study companion that guides students through focused sessions and shares progress summaries with parents.",
-    cover: "/assets/projects/focuslens.webp",
+    cover: "/assets/projects/focuslens-cover.webp",
     width: 900,
     height: 1200,
-    alt: "FocusLens title card",
+    alt: "FocusLens \"Red Flags\" study post with a tired student at a desk of books",
     href: "https://focuslens-frontend.vercel.app/",
   },
   {
