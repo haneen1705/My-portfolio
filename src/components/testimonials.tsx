@@ -9,8 +9,9 @@ import "./testimonials.css";
    portrait; the others stand as narrow portrait slips on either side, smaller
    the further out they are. It moves on by itself every few seconds (paused
    on hover, focus, Pause motion or reduced motion), and can be dragged,
-   swiped, stepped with the arrows or the keyboard, or jumped by clicking a
-   side slip. */
+   swiped (the cards follow the pointer), stepped with the arrows or the keyboard, or jumped by clicking a
+   side slip. The open card tilts toward the cursor with a lime glow under
+   it, like the front project card. */
 
 const AUTOPLAY_MS = 5500;
 
@@ -80,32 +81,94 @@ export function Testimonials() {
     // re-arm after every change so each card gets the full time
   }, [active, n]);
 
-  // Drag / swipe sideways to step.
+  // Drag (mouse) or swipe (touch) sideways: the cards follow the pointer,
+  // and on release step one or more places in the direction pulled.
+  const moved = useRef(false);
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage || n < 2) return;
-    let start: { id: number; x: number; y: number } | null = null;
+    let start: { id: number; x: number; y: number; axis: "" | "x" | "y" } | null = null;
+    const setDrag = (px: number) => stage.style.setProperty("--drag", `${px}px`);
     const down = (e: PointerEvent) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
-      start = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      start = { id: e.pointerId, x: e.clientX, y: e.clientY, axis: "" };
+      moved.current = false;
+    };
+    const move = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return;
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      if (!start.axis) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        start.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        if (start.axis === "x") {
+          stage.setPointerCapture(e.pointerId);
+          stage.classList.add("is-dragging");
+          moved.current = true;
+        }
+      }
+      if (start.axis !== "x") return;
+      e.preventDefault();
+      setDrag(dx * 0.85);
     };
     const up = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return;
       const dx = e.clientX - start.x;
-      const dy = e.clientY - start.y;
+      const wasX = start.axis === "x";
       start = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
-        setActive((a) => (((a + (dx < 0 ? 1 : -1)) % n) + n) % n);
-      }
+      stage.classList.remove("is-dragging");
+      setDrag(0);
+      if (!wasX) return;
+      const step = Math.max(140, stage.clientWidth * 0.18);
+      let k = Math.round(Math.abs(dx) / step);
+      if (k === 0 && Math.abs(dx) > 50) k = 1;
+      if (k) setActive((a) => (((a + (dx < 0 ? k : -k)) % n) + n) % n);
     };
     stage.addEventListener("pointerdown", down);
+    stage.addEventListener("pointermove", move);
     stage.addEventListener("pointerup", up);
-    stage.addEventListener("pointercancel", () => (start = null));
+    stage.addEventListener("pointercancel", up);
     return () => {
       stage.removeEventListener("pointerdown", down);
+      stage.removeEventListener("pointermove", move);
       stage.removeEventListener("pointerup", up);
+      stage.removeEventListener("pointercancel", up);
     };
   }, [n]);
+
+  // Hover on the open card: tilt toward the cursor with a lime glow under it,
+  // the same as the front project card.
+  const TILT_DEG = 5;
+  const onCardMove = (e: React.PointerEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    if (e.pointerType !== "mouse" || !el.classList.contains("is-active")) return;
+    if (stageRef.current?.classList.contains("is-dragging")) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--mx", `${(x * 100).toFixed(2)}%`);
+    el.style.setProperty("--my", `${(y * 100).toFixed(2)}%`);
+    const still =
+      document.documentElement.dataset.motion === "off" ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.style.setProperty("--rx", still ? "0deg" : `${((0.5 - y) * 2 * TILT_DEG).toFixed(2)}deg`);
+    el.style.setProperty("--ry", still ? "0deg" : `${((x - 0.5) * 2 * TILT_DEG).toFixed(2)}deg`);
+    el.classList.add("is-tracking");
+  };
+  const onCardLeave = (e: React.PointerEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    el.classList.remove("is-tracking");
+    el.style.setProperty("--rx", "0deg");
+    el.style.setProperty("--ry", "0deg");
+  };
+  // A card that leaves the centre drops its tilt.
+  useEffect(() => {
+    stageRef.current?.querySelectorAll<HTMLElement>(".words-card:not(.is-active)").forEach((el) => {
+      el.classList.remove("is-tracking");
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+    });
+  }, [active]);
 
   if (n === 0) return null;
 
@@ -154,7 +217,9 @@ export function Testimonials() {
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${n}: ${t.name}`}
               aria-hidden={isActive ? undefined : true}
-              onClick={isActive ? undefined : () => go(i)}
+              onClick={isActive ? undefined : () => !moved.current && go(i)}
+              onPointerMove={onCardMove}
+              onPointerLeave={onCardLeave}
             >
               <div className="words-body">
                 <blockquote>
