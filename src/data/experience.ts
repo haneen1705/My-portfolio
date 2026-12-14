@@ -16,10 +16,10 @@ export type Experience = {
 export const EXPERIENCE: Experience[] = [
   {
     company: "Orpeaks",
-    role: "Social Media & Brand Designer",
+    role: "UI / UX Designer",
     dates: null,
     summary:
-      "Designing social media content and brand identities for Orpeaks clients, from the first concept to the posts that go live.",
+      "Designing interfaces for Orpeaks clients, plus their social media and branding, from the first concept to what goes live.",
     links: [
       { label: "teyra.co", href: "https://teyra.co/" },
       { label: "kwn.tax", href: "https://kwn.tax/" },

@@ -1,0 +1,91 @@
+/* "Outside of work" photo strip on /about. Own file, apart from globals.css. */
+.life {
+  padding: 140px 0 160px;
+  overflow: clip;
+}
+.life-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 48px;
+  padding: 0 6.944%;
+  margin-bottom: 64px;
+}
+.life-head h2 {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font:
+    44px/1.1 var(--font-display),
+    sans-serif;
+  letter-spacing: -1.2px;
+}
+.life-lede {
+  max-width: 360px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.life-strip {
+  padding: 24px 0;
+}
+.life-track {
+  display: flex;
+  gap: clamp(16px, 2vw, 28px);
+  width: max-content;
+  will-change: transform;
+}
+.life-card {
+  flex: none;
+  width: clamp(200px, 19vw, 300px);
+  aspect-ratio: 3 / 4;
+  margin: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #262624;
+  box-shadow: 0 20px 40px #00000059;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.life-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+.life-card:hover {
+  transform: rotate(0deg) scale(1.04);
+}
+/* Still: no drift, scroll the strip sideways by hand. */
+.life-strip[data-still] {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.life-strip[data-still] .life-track {
+  padding: 0 6.944%;
+}
+.life-strip[data-still] .life-card[aria-hidden="true"] {
+  display: none;
+}
+@media (max-width: 900px) {
+  .life {
+    padding: 96px 0 110px;
+  }
+  .life-head {
+    padding: 0 6%;
+    margin-bottom: 40px;
+  }
+  .life-head h2 {
+    font-size: 34px;
+    gap: 12px;
+  }
+  .life-lede {
+    font-size: 16px;
+  }
+  .life-card {
+    width: 46vw;
+    max-width: 220px;
+  }
+}

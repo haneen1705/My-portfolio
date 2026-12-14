@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AboutScene } from "@/components/about-scene";
 import { ExperienceTimeline } from "@/components/experience-timeline";
+import { OutsideWork } from "@/components/outside-work";
 import { SkillStack } from "@/components/skill-stack";
 import { MobileMenu } from "@/components/mobile-menu";
 import { ResumeLink } from "@/components/resume-link";
@@ -47,6 +48,7 @@ export default function AboutPage() {
         <AboutScene />
         <ExperienceTimeline />
         <SkillStack />
+        <OutsideWork />
         <SiteFooter />
       </main>
     </>
