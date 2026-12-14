@@ -608,6 +608,26 @@ footer h2 span {
 .button:hover {
   transform: translateY(-3px);
 }
+/* Secondary button: same size and shape as .button, but flat and outlined,
+   so it sits quietly beside the raised primary one. */
+.button.button-secondary {
+  border-color: #ffffff40;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.button.button-secondary:hover {
+  border-color: #ffffff80;
+  background-color: #ffffff0d;
+}
+.button.button-secondary:active {
+  transform: translateY(1px);
+  background-color: #ffffff14;
+}
 .curved-arrow {
   position: absolute;
   /* Kept small and pushed into the open space between the portrait and the

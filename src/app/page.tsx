@@ -168,7 +168,7 @@ export default function Home() {
                   <img src="/assets/aa06c.svg" width="24" height="24" alt="" />
                 </a>
                 <a
-                  className="button footer-cta-button"
+                  className="button button-secondary"
                   href={`https://wa.me/${site.whatsapp}`}
                   target="_blank"
                   rel="noreferrer"

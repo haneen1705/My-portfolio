@@ -83,3 +83,4 @@ The letters now copy exactly the patch of the background film behind them, so th
 - [x] Add WhatsApp and email next to "Work with me" in the footer.
 
 `site.email` is now haneenalmetwally.wrk@gmail.com (so "Work with me", the floating Let's talk button and the mobile menu open email), plus `site.whatsapp` for a WhatsApp button (wa.me link, opens in a new tab) and the address shown as a link under the buttons.
+- [x] Footer WhatsApp button is now a secondary button (`.button.button-secondary`: flat, outlined, same size as `.button`), so "Work with me" stays the main action. Checked with tsc, next build and desktop/iPhone 13 screenshots (no console errors).
