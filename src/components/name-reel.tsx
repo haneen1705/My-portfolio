@@ -203,8 +203,8 @@ export function NameReel() {
         aria-hidden="true"
         tabIndex={-1}
       >
-        <source src={`${VIDEO}.webm`} type="video/webm" />
         <source src={`${VIDEO}.mp4`} type="video/mp4" />
+        <source src={`${VIDEO}.webm`} type="video/webm" />
       </video>
     </div>
   );

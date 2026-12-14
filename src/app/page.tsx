@@ -209,6 +209,7 @@ export default function Home() {
               </div>
             </nav>
           </div>
+          <p className="footer-tagline">stillness in motion</p>
           <NameReel />
           <div className="footer-bottom">
             <p>© {new Date().getFullYear()} {site.name}</p>

@@ -1682,9 +1682,15 @@ footer.site-footer {
   color: var(--accent);
 }
 
+.footer-tagline {
+  margin: 96px 0 0;
+  font-size: 32px;
+  letter-spacing: -1.92px;
+  color: var(--muted);
+}
 .name-reel {
   position: relative;
-  margin: 96px 0 40px;
+  margin: 20px 0 40px;
 }
 .name-reel-name {
   position: relative;
@@ -1748,8 +1754,13 @@ footer.site-footer {
   .footer-links > div:last-child ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .footer-tagline {
+    margin-top: 64px;
+    font-size: 24px;
+    letter-spacing: -1.2px;
+  }
   .name-reel {
-    margin: 64px 0 28px;
+    margin: 14px 0 28px;
   }
   .name-reel-glow {
     height: 150%;
