@@ -2378,7 +2378,9 @@ footer.site-footer {
 
 /* ---------- Services: pinned list, ring and dot icons (services-scroll.tsx) ---------- */
 .services {
-  --svc-step: 46vh;
+  /* Scroll distance per service: longer on desktop so each one holds
+     on screen for a while before the next slides in. */
+  --svc-step: 72vh;
   position: relative;
   height: calc(100vh + (var(--svc-count) - 1) * var(--svc-step));
   height: calc(100svh + (var(--svc-count) - 1) * var(--svc-step));
@@ -2456,7 +2458,7 @@ footer.site-footer {
   fill: var(--accent);
 }
 .svc-window {
-  --svc-item: 150px;
+  --svc-item: 200px;
   position: relative;
   height: 100%;
   /* Fade the list out above and below the reading line. */
@@ -2518,12 +2520,17 @@ footer.site-footer {
   .services {
     --svc-step: 40vh;
   }
+  /* Less empty space between Projects and Services on phones. */
+  .projects-deck:has(+ .services) {
+    padding-bottom: 0;
+  }
   .svc-pin {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     align-items: start;
     gap: 24px 20px;
-    padding: 120px 6% 24px;
+    /* Just clears the fixed nav (it ends ~72px down) when pinned. */
+    padding: 96px 6% 24px;
   }
   .svc-intro {
     grid-column: 1 / -1;
