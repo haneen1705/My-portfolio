@@ -1,0 +1,199 @@
+"use client";
+import { useEffect, useRef } from "react";
+
+const NAME = "HANEEN AL-METWALLY";
+const VIDEO = "/assets/footer/name-reel";
+const POSTER = `${VIDEO}-poster.jpg`;
+
+/**
+ * Footer signature: Haneen's name set edge to edge with a hazy, slowed-down
+ * city film playing inside the letters. A soft, blurred copy of the same film
+ * glows behind and below the name, as if light leaks out of the type.
+ *
+ * Canvas is used for the clipping so the effect is identical in every browser
+ * (CSS can't clip video to live text). Reduced motion and the site's Pause
+ * motion switch show a still frame.
+ */
+export function NameReel() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLCanvasElement>(null);
+  const glowRef = useRef<HTMLCanvasElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const wrap = wrapRef.current!;
+    const canvas = nameRef.current!;
+    const glow = glowRef.current!;
+    const video = videoRef.current!;
+    const ctx = canvas.getContext("2d")!;
+    const gctx = glow.getContext("2d")!;
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const poster = new Image();
+    poster.src = POSTER;
+
+    let lines: string[] = [NAME];
+    let font = "";
+    let fontSize = 0;
+    let lineGap = 0;
+    let ascent = 0;
+    let frame = 0;
+    let lastDraw = 0;
+    let visible = false;
+
+    const motionOn = () =>
+      !reducedMotion.matches &&
+      document.documentElement.dataset.motion !== "off";
+
+    function source(): CanvasImageSource | null {
+      if (video.readyState >= 2) return video;
+      if (poster.complete && poster.naturalWidth) return poster;
+      return null;
+    }
+
+    function cover(
+      c: CanvasRenderingContext2D,
+      src: CanvasImageSource,
+      w: number,
+      h: number,
+    ) {
+      const sw = src instanceof HTMLVideoElement ? src.videoWidth : (src as HTMLImageElement).naturalWidth;
+      const sh = src instanceof HTMLVideoElement ? src.videoHeight : (src as HTMLImageElement).naturalHeight;
+      if (!sw || !sh) return;
+      const s = Math.max(w / sw, h / sh);
+      c.drawImage(src, (w - sw * s) / 2, (h - sh * s) / 2, sw * s, sh * s);
+    }
+
+    function layout() {
+      const family =
+        getComputedStyle(document.documentElement)
+          .getPropertyValue("--font-display")
+          .trim() || "sans-serif";
+      const width = wrap.clientWidth;
+      // One line on wide screens; stacked on phones so the name stays big.
+      lines = width < 640 ? ["HANEEN", "AL-METWALLY"] : [NAME];
+      ctx.font = `100px ${family}`;
+      const widest = Math.max(...lines.map((l) => ctx.measureText(l).width));
+      const m = ctx.measureText("H");
+      fontSize = (100 * width) / widest;
+      ascent = (m.actualBoundingBoxAscent / 100) * fontSize;
+      const descent = (Math.max(m.actualBoundingBoxDescent, 0) / 100) * fontSize;
+      lineGap = ascent * 0.16;
+      font = `${fontSize}px ${family}`;
+      const height = Math.ceil(lines.length * (ascent + descent) + (lines.length - 1) * lineGap);
+
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // The glow is tiny on purpose: CSS blurs it, so detail is wasted.
+      glow.width = 96;
+      glow.height = Math.max(16, Math.round((96 * height) / width));
+      draw(true);
+    }
+
+    function draw(force = false) {
+      const src = source();
+      const w = wrap.clientWidth;
+      const h = canvas.height / Math.min(devicePixelRatio || 1, 2);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = font;
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#3a352e"; // shows until the film loads
+      lines.forEach((l, i) => {
+        const x = (w - ctx.measureText(l).width) / 2;
+        ctx.fillText(l, x, ascent + i * (ascent + lineGap));
+      });
+      if (!src) return;
+      ctx.globalCompositeOperation = "source-in";
+      cover(ctx, src, w, h);
+      // A warm haze inside the letters so they never sink into the page on
+      // the film's darkest frames.
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.fillStyle = "rgba(255, 196, 130, 0.14)";
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "source-over";
+      gctx.clearRect(0, 0, glow.width, glow.height);
+      cover(gctx, src, glow.width, glow.height);
+    }
+
+    function tick(now: number) {
+      frame = requestAnimationFrame(tick);
+      if (now - lastDraw < 1000 / 30) return; // the film is 24 fps
+      lastDraw = now;
+      draw();
+    }
+
+    function sync() {
+      const run = visible && !document.hidden && motionOn();
+      if (run) {
+        video.play().catch(() => {});
+        if (!frame) frame = requestAnimationFrame(tick);
+      } else {
+        video.pause();
+        cancelAnimationFrame(frame);
+        frame = 0;
+        draw(true);
+      }
+    }
+
+    poster.onload = () => draw(true);
+    video.addEventListener("loadeddata", () => draw(true));
+    const ro = new ResizeObserver(layout);
+    ro.observe(wrap);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        // Only fetch the film once the footer is close.
+        if (visible && video.preload === "none") {
+          video.preload = "auto";
+          video.load();
+        }
+        sync();
+      },
+      { rootMargin: "300px 0px" },
+    );
+    io.observe(wrap);
+    const mo = new MutationObserver(sync);
+    mo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-motion"],
+    });
+    reducedMotion.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    document.fonts?.ready.then(layout);
+    layout();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+      io.disconnect();
+      mo.disconnect();
+      reducedMotion.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, []);
+
+  return (
+    <div className="name-reel" ref={wrapRef}>
+      <p className="visually-hidden">Haneen Al-Metwally</p>
+      <canvas className="name-reel-glow" ref={glowRef} aria-hidden="true" />
+      <canvas className="name-reel-name" ref={nameRef} aria-hidden="true" />
+      <video
+        ref={videoRef}
+        className="name-reel-video"
+        muted
+        loop
+        playsInline
+        preload="none"
+        poster={POSTER}
+        aria-hidden="true"
+        tabIndex={-1}
+      >
+        <source src={`${VIDEO}.webm`} type="video/webm" />
+        <source src={`${VIDEO}.mp4`} type="video/mp4" />
+      </video>
+    </div>
+  );
+}
