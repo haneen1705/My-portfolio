@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/data/site";
+import { ResumeLink } from "./resume-link";
 
 /* `home` prefixes the in-page anchors, so pages other than Home can point
    them back at the home page ("/"). */
@@ -86,6 +87,7 @@ export function MobileMenu({
               Contact
             </a>
           </nav>
+          <ResumeLink onClick={close} />
           <div className="mobile-menu-bottom">
             <p>Have a project in mind?</p>
             <a
