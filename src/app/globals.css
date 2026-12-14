@@ -1693,7 +1693,7 @@ footer.site-footer {
 }
 .name-reel {
   position: relative;
-  margin: 20px 0 40px;
+  margin: 44px 0 40px;
 }
 .name-reel::before {
   /* A darker pool around the name so the cut-out letters stand out. */
