@@ -1617,7 +1617,6 @@ footer.site-footer {
   inset: 0;
   width: 100%;
   height: 100%;
-  filter: saturate(1.1);
 }
 .footer-film-wrap::after {
   content: "";
@@ -1626,9 +1625,9 @@ footer.site-footer {
   background: linear-gradient(
     #191918 0%,
     #191918f2 18%,
-    #191918b3 42%,
-    #19191866 70%,
-    #19191840 100%
+    #191918bf 40%,
+    #19191899 70%,
+    #19191880 100%
   );
 }
 .site-footer > :not(.footer-film-wrap) {
@@ -1692,25 +1691,19 @@ footer.site-footer {
   position: relative;
   margin: 20px 0 40px;
 }
+.name-reel::before {
+  /* A darker pool around the name so the cut-out letters stand out. */
+  content: "";
+  position: absolute;
+  inset: -40% -6%;
+  background: radial-gradient(closest-side, #191918b3, #19191800);
+  pointer-events: none;
+}
 .name-reel-name {
   position: relative;
   display: block;
   width: 100%;
-  filter: drop-shadow(0 6px 22px #000c) brightness(1.15);
-}
-/* The film leaking out of the type: a blurred copy glowing behind the name
-   and spilling softly below it. */
-.name-reel-glow {
-  position: absolute;
-  left: 2%;
-  top: 0;
-  width: 96%;
-  height: 200%;
-  filter: blur(36px) saturate(1.25);
-  opacity: 0.7;
-  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent);
-  mask-image: radial-gradient(closest-side, #000 30%, transparent);
-  pointer-events: none;
+  filter: drop-shadow(0 4px 18px #0009);
 }
 .name-reel-video {
   position: absolute;
@@ -1761,10 +1754,6 @@ footer.site-footer {
   }
   .name-reel {
     margin: 14px 0 28px;
-  }
-  .name-reel-glow {
-    height: 150%;
-    filter: blur(24px) saturate(1.25);
   }
   .footer-bottom {
     flex-wrap: wrap;

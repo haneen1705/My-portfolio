@@ -6,9 +6,9 @@ const VIDEO = "/assets/footer/name-reel";
 const POSTER = `${VIDEO}-poster.jpg`;
 
 /**
- * Footer signature: Haneen's name set edge to edge with a hazy, slowed-down
- * city film playing inside the letters. A soft, blurred copy of the same film
- * glows behind and below the name, as if light leaks out of the type.
+ * Footer signature: Haneen's name set edge to edge as a mask. The footer's
+ * background film plays under a dark wash, and the letters cut through that
+ * wash so the same film shows through them, lined up exactly.
  *
  * Canvas is used for the clipping so the effect is identical in every browser
  * (CSS can't clip video to live text). Reduced motion and the site's Pause
@@ -17,16 +17,13 @@ const POSTER = `${VIDEO}-poster.jpg`;
 export function NameReel() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLCanvasElement>(null);
-  const glowRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const wrap = wrapRef.current!;
     const canvas = nameRef.current!;
-    const glow = glowRef.current!;
     const video = videoRef.current!;
     const ctx = canvas.getContext("2d")!;
-    const gctx = glow.getContext("2d")!;
     // The whole footer's backdrop (rendered by the page, inside <footer>).
     const film = wrap
       .closest("footer")
@@ -91,9 +88,6 @@ export function NameReel() {
       canvas.height = Math.round(height * dpr);
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // The glow is tiny on purpose: CSS blurs it, so detail is wasted.
-      glow.width = 96;
-      glow.height = Math.max(16, Math.round((96 * height) / width));
       if (film) {
         // Capped at the film's own width; it is already soft footage.
         const box = film.getBoundingClientRect();
@@ -117,17 +111,35 @@ export function NameReel() {
         ctx.fillText(l, x, ascent + i * (ascent + lineGap));
       });
       if (!src) return;
+      if (film && fctx) cover(fctx, src, film.width, film.height);
       ctx.globalCompositeOperation = "source-in";
-      cover(ctx, src, w, h);
-      // A warm haze inside the letters so they never sink into the page on
-      // the film's darkest frames.
+      if (film && fctx) {
+        // The letters are a window onto the footer's own film: copy exactly
+        // the patch of it that sits behind the name, so the type reads as a
+        // cut-out in the dark wash rather than a second video.
+        const f = film.getBoundingClientRect();
+        const n = canvas.getBoundingClientRect();
+        const k = film.width / Math.max(f.width, 1);
+        ctx.drawImage(
+          film,
+          (n.left - f.left) * k,
+          (n.top - f.top) * k,
+          w * k,
+          h * k,
+          0,
+          0,
+          w,
+          h,
+        );
+      } else {
+        cover(ctx, src, w, h);
+      }
+      // Lift the film inside the letters with a lime-white haze, so the name
+      // stays readable when dark figures pass behind it.
       ctx.globalCompositeOperation = "source-atop";
-      ctx.fillStyle = "rgba(255, 196, 130, 0.14)";
+      ctx.fillStyle = "rgba(214, 240, 150, 0.24)";
       ctx.fillRect(0, 0, w, h);
       ctx.globalCompositeOperation = "source-over";
-      gctx.clearRect(0, 0, glow.width, glow.height);
-      cover(gctx, src, glow.width, glow.height);
-      if (film && fctx) cover(fctx, src, film.width, film.height);
     }
 
     function tick(now: number) {
@@ -190,7 +202,6 @@ export function NameReel() {
   return (
     <div className="name-reel" ref={wrapRef}>
       <p className="visually-hidden">Haneen Al-Metwally</p>
-      <canvas className="name-reel-glow" ref={glowRef} aria-hidden="true" />
       <canvas className="name-reel-name" ref={nameRef} aria-hidden="true" />
       <video
         ref={videoRef}

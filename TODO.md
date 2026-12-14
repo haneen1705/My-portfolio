@@ -63,3 +63,7 @@ The footer now has the "Have a project? Let's talk." heading with a "Work with m
 - [x] Swap the footer film for a calm street time-lapse with a cinematic green and lime grade, and add the line "stillness in motion" above the name.
 
 The new film is Haneen's crosswalk time-lapse (one continuous shot, no flashes; frame-to-frame brightness changes stay under 1%), slowed to 0.8×, with a 1.2 s crossfade so the loop has no jump. Graded teal shadows, green midtones and lime highlights, with a horizontal motion blur, a 5-frame motion trail and light grain, inspired by her film-still reference. MP4 0.5 MB is served first, WebM as a fallback. "stillness in motion" sits above the name in the hero's lowercase tagline style. Verified at 1440×900 and iPhone 13 with no console errors.
+
+- [x] Make the name a mask onto the footer's background film instead of a second video playing inside it.
+
+The letters now copy exactly the patch of the background film behind them, so the name reads as a cut-out in the dark wash. A lime-white lift inside the letters and a darker pool around the name keep it readable when dark figures pass behind. The separate blurred glow is removed. Verified at 1440×900 and iPhone 13 with no console errors.
