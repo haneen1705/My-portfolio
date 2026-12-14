@@ -27,7 +27,7 @@ export function NameReel() {
     const video = videoRef.current!;
     const ctx = canvas.getContext("2d")!;
     const gctx = glow.getContext("2d")!;
-    // The whole footer's hazy backdrop (rendered by the page, inside <footer>).
+    // The whole footer's backdrop (rendered by the page, inside <footer>).
     const film = wrap
       .closest("footer")
       ?.querySelector<HTMLCanvasElement>(".footer-film");
@@ -95,10 +95,10 @@ export function NameReel() {
       glow.width = 96;
       glow.height = Math.max(16, Math.round((96 * height) / width));
       if (film) {
-        // Low resolution on purpose: CSS softens it into haze.
+        // Capped at the film's own width; it is already soft footage.
         const box = film.getBoundingClientRect();
-        film.width = 320;
-        film.height = Math.max(90, Math.round((320 * box.height) / Math.max(box.width, 1)));
+        film.width = Math.min(960, Math.round(box.width));
+        film.height = Math.max(90, Math.round((film.width * box.height) / Math.max(box.width, 1)));
       }
       draw(true);
     }
