@@ -4,7 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/data/site";
 
-export function MobileMenu() {
+/* `home` prefixes the in-page anchors, so pages other than Home can point
+   them back at the home page ("/"). */
+export function MobileMenu({
+  home = "",
+  aboutHref,
+}: { home?: string; aboutHref?: string } = {}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -49,7 +54,7 @@ export function MobileMenu() {
       >
         <div className="mobile-menu-content">
           <div className="mobile-menu-top">
-            <a href="#main" onClick={close} aria-label="Haneen home">
+            <a href={`${home}#main`} onClick={close} aria-label="Haneen home">
               <img
                 src="/assets/609d0.svg"
                 width="100"
@@ -68,16 +73,16 @@ export function MobileMenu() {
             </button>
           </div>
           <nav className="mobile-menu-links" aria-label="Mobile navigation">
-            <a href="#main" onClick={close}>
+            <a href={`${home}#main`} onClick={close}>
               Home
             </a>
             <Link href="/work" onClick={close}>
               Work
             </Link>
-            <a href="#about" onClick={close}>
+            <a href={aboutHref ?? `${home}#about`} onClick={close}>
               About
             </a>
-            <a href="#contact" onClick={close}>
+            <a href={`${home}#contact`} onClick={close}>
               Contact
             </a>
           </nav>

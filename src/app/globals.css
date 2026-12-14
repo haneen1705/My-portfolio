@@ -1596,6 +1596,571 @@ html[data-loader="run"] body {
   }
 }
 
+/* ---------- About page: pinned hero, lime flood, copy ---------- */
+.about-page {
+  background: var(--background);
+}
+.about-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.about-scene[data-live] {
+  height: 320svh;
+}
+.about-scene[data-live] .about-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+}
+/* While the lime field sits behind the fixed header, it turns ink-dark and
+   drops its dark scrim. */
+.header:before,
+.header .role,
+.header nav a,
+.header .logo img {
+  transition:
+    color 0.3s,
+    opacity 0.3s,
+    filter 0.3s;
+}
+/* Keep the scrim over the lime too (lime-tinted), so text never mixes with
+   the copy or the drifting frames scrolling under the header. */
+body.on-lime .header:before {
+  background: linear-gradient(#a9dc07f5 0%, #a9dc07d9 62%, transparent 100%);
+}
+body.on-lime .header .role,
+body.on-lime .header nav a {
+  color: var(--background);
+}
+body.on-lime .header .logo img {
+  filter: brightness(0);
+}
+body.on-lime .header .hamburger-lines i {
+  background: var(--background);
+}
+body.on-lime .header :focus-visible {
+  outline-color: var(--background);
+}
+
+.about-hero {
+  position: relative;
+  height: 100svh;
+  min-height: 640px;
+}
+.about-scene[data-live] .about-hero {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+}
+.about-band {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 44%;
+  transform: translateY(-50%);
+  overflow: hidden;
+  pointer-events: none;
+}
+.about-band-row {
+  display: flex;
+  width: max-content;
+  font:
+    clamp(96px, 14vw, 230px)/1 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  animation: about-band-run 26s linear infinite;
+}
+.about-band-half {
+  display: flex;
+}
+.about-band-half > span {
+  padding-right: 0.35em;
+}
+.about-band .lime {
+  color: var(--accent);
+}
+@keyframes about-band-run {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.about-figure {
+  position: absolute;
+  z-index: 2;
+  top: 20svh;
+  bottom: 0;
+  left: 24%;
+  right: 24%;
+  pointer-events: none;
+}
+.about-figure img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  opacity: 0;
+}
+.about-figure img.is-live {
+  opacity: 1;
+}
+/* While the pixel swap runs, the canvas draws both portraits. */
+.about-figure.is-swapping img {
+  opacity: 0;
+}
+.about-swap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.about-disc,
+.about-now {
+  position: absolute;
+  z-index: 3;
+  bottom: 8svh;
+}
+.about-disc {
+  left: 6.944%;
+}
+.about-count {
+  margin-bottom: 14px;
+  font-size: 16px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.about-count span {
+  color: var(--text);
+}
+.about-disc-rows {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.about-disc-rows button {
+  position: relative;
+  padding: 5px 0 5px 22px;
+  border: 0;
+  background: none;
+  color: #8c8c8a;
+  font-size: 19px;
+  letter-spacing: -0.6px;
+  transition: color 0.2s;
+}
+.about-disc-rows button:hover,
+.about-disc-rows button.is-live {
+  color: var(--text);
+}
+.about-disc-rows button.is-live::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  background: var(--accent);
+}
+.about-disc-rows button:focus-visible {
+  outline-offset: 2px;
+}
+.about-now {
+  right: 6.944%;
+  width: min(280px, 20vw);
+}
+.about-now-title {
+  font:
+    26px/1.15 var(--font-display),
+    sans-serif;
+  color: var(--accent);
+}
+.about-now-line {
+  margin-top: 10px;
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.about-now p {
+  animation: about-now-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.about-now p + p {
+  animation-delay: 0.06s;
+}
+@keyframes about-now-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* The flood: squares light up in a shuffled order as the visitor scrolls. */
+.about-flood {
+  display: none;
+}
+.about-scene[data-live] .about-flood {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 14), 1fr);
+  grid-auto-rows: var(--cell, 100px);
+  pointer-events: none;
+}
+.about-flood i {
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.about-flood i.on {
+  /* a hair over 1 so neighbouring squares never show a seam */
+  transform: scale(1.01);
+}
+
+.about-tiles {
+  display: none;
+}
+.about-scene[data-live] .about-tiles {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.about-tile {
+  position: absolute;
+  z-index: 12;
+  width: calc(var(--s) / 14.4 * 1vw);
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 48px #19191833;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.about-tile.front {
+  z-index: 22;
+}
+.about-tiles.on .about-tile {
+  opacity: 1;
+}
+.about-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Act 2 copy, ink on lime. */
+.about-copy {
+  position: relative;
+  z-index: 20;
+  min-height: 90svh;
+  padding: 160px 6.944% 10svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--background);
+}
+.about-scene[data-live] .about-copy {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  background: none;
+  opacity: 0;
+  transform: translateY(28px);
+  pointer-events: none;
+  transition:
+    opacity 0.6s,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.about-scene[data-live] .about-copy.on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.about-copy .section-label {
+  color: var(--background);
+  margin-bottom: 20px;
+}
+.about-copy h2 {
+  max-width: 17ch;
+  font:
+    clamp(40px, 5.2vw, 80px)/1.04 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+.about-copy h2 span {
+  padding: 0 0.14em;
+  border-radius: 10px;
+  background: var(--background);
+  color: var(--accent);
+}
+.about-copy-body {
+  max-width: 560px;
+  margin-top: 36px;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: -0.4px;
+}
+.about-copy-body p + p {
+  margin-top: 12px;
+}
+.about-copy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 40px;
+}
+.about-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 12px 26px;
+  border: 1.5px solid var(--background);
+  border-radius: 16px;
+  background: var(--background);
+  color: var(--accent);
+  font-size: 18px;
+  letter-spacing: -0.6px;
+  transition: transform 0.2s;
+}
+.about-cta:hover {
+  color: var(--accent);
+  transform: translateY(-3px);
+}
+.about-cta.ghost {
+  background: transparent;
+  color: var(--background);
+}
+.about-cta.ghost:hover {
+  color: var(--background);
+}
+.about-copy :focus-visible {
+  outline-color: var(--background);
+}
+
+/* Pause motion: nothing moves by itself; the flood still follows the scroll
+   but squares appear without easing. */
+.about-stage.is-still .about-band-row,
+html[data-motion="off"] .about-band-row {
+  animation-play-state: paused;
+}
+html[data-motion="off"] .about-flood i,
+html[data-motion="off"] .about-now p {
+  transition: none;
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-band-row,
+  .about-now p {
+    animation: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .about-disc,
+  .about-now {
+    bottom: auto;
+  }
+  .about-disc {
+    top: 104px;
+    left: 6%;
+    right: 6%;
+  }
+  .about-count {
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .about-disc-rows {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 14px;
+  }
+  .about-disc-rows button {
+    padding: 4px 0 4px 14px;
+    font-size: 14px;
+  }
+  .about-disc-rows button.is-live::before {
+    left: 0;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+  }
+  .about-now {
+    top: 210px;
+    left: 6%;
+    right: 6%;
+    width: auto;
+  }
+  .about-now-title {
+    font-size: 21px;
+  }
+  .about-now-line {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+  .about-band {
+    top: 54%;
+  }
+  .about-band-row {
+    font-size: 25vw;
+  }
+  .about-figure {
+    top: 44svh;
+    left: 0;
+    right: 0;
+  }
+  .about-tile {
+    width: calc(var(--s) / 9 * 1vw);
+    border-radius: 10px;
+  }
+  /* On a phone the copy fills the screen: only the two frames that ride the
+     top band stay, so none sits on a paragraph. */
+  .about-tile:not(.front) {
+    display: none;
+  }
+  .about-copy {
+    padding: 104px 6% 48px;
+  }
+  .about-copy .section-label {
+    font-size: 20px;
+    margin-bottom: 14px;
+  }
+  .about-copy h2 {
+    font-size: clamp(32px, 9vw, 40px);
+  }
+  .about-copy-body {
+    margin-top: 22px;
+    font-size: 16px;
+  }
+  .about-copy-actions {
+    margin-top: 26px;
+    gap: 10px;
+  }
+  .about-cta {
+    min-height: 50px;
+    padding: 10px 20px;
+    font-size: 16px;
+  }
+}
+
+/* ---------- About page: skills card stack ---------- */
+.skills {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 56px;
+  padding: 120px 6% 80px;
+  overflow: clip;
+}
+.skill-deck {
+  --offset: 22px;
+  --w: clamp(260px, min(56vw, 78vh), 640px);
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 1 / 0.64;
+  /* room for the cards peeking out down-right */
+  margin: 0 calc(var(--offset) * 3) calc(var(--offset) * 3) 0;
+  touch-action: pan-x;
+  user-select: none;
+}
+.skill-card {
+  --c: #a9dc07;
+  --ink: #191918;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 0 6%;
+  padding: 5.5% 5.5% 5%;
+  border-radius: 10px;
+  background: var(--c);
+  color: var(--ink);
+  box-shadow:
+    0 1px 0 #ffffff14 inset,
+    0 24px 50px #0000005c;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.skill-card.is-front {
+  cursor: grab;
+  touch-action: none;
+}
+.skill-card.is-dragging {
+  cursor: grabbing;
+}
+.skill-card-photo {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.skill-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  justify-self: end;
+  font-size: clamp(11px, calc(var(--w) * 0.024), 15px);
+  line-height: 1.55;
+  text-align: right;
+}
+.skill-card li {
+  opacity: 0.85;
+}
+.skill-card-title {
+  grid-column: 1 / -1;
+  align-self: end;
+  font:
+    calc(var(--w) * 0.072) / 1 var(--font-display),
+    sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.skill-controls {
+  display: flex;
+  gap: 12px;
+}
+.skill-btn {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--background);
+  font-size: 18px;
+  transition: transform 0.2s;
+}
+.skill-btn.ghost {
+  border-color: #ffffff59;
+  background: transparent;
+  color: var(--text);
+}
+.skill-btn:hover {
+  transform: translateY(-2px);
+}
+@media (max-width: 700px) {
+  .skill-deck {
+    --offset: 12px;
+    --w: min(80vw, 420px);
+  }
+  .skills {
+    gap: 40px;
+  }
+}
+
 /* ---------- Footer: CTA, quick links, video-filled name ---------- */
 footer.site-footer {
   display: block;
