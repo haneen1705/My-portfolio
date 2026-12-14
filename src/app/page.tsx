@@ -7,6 +7,7 @@ import { ResumeLink } from "@/components/resume-link";
 import { ShootingStars } from "@/components/shooting-stars";
 import { RainOnGlass } from "@/components/rain-on-glass";
 import { SiteFooter } from "@/components/site-footer";
+import { Testimonials } from "@/components/testimonials";
 import { ServicesScroll } from "@/components/services-scroll";
 import { ProjectDeck } from "@/components/project-deck";
 import { featuredProjects } from "@/data/featured-projects";
@@ -34,7 +35,7 @@ export default function Home() {
           />
         </a>
         <nav aria-label="Main navigation">
-          <a href="#about">About</a>
+          <Link href="/about">About</Link>
           <Link href="/work">Work</Link>
           <a href="#contact">Contact</a>
           <ResumeLink />
@@ -150,6 +151,7 @@ export default function Home() {
         </section>
         <ProjectDeck items={featuredProjects} />
         <ServicesScroll />
+        <Testimonials />
         <SiteFooter home="#main" />
       </main>
       <TalkButton />
