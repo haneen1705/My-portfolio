@@ -148,6 +148,9 @@ export default function Home() {
         </section>
         <ProjectDeck items={featuredProjects} />
         <footer id="contact" className="site-footer">
+          <div className="footer-film-wrap" aria-hidden="true">
+            <canvas className="footer-film" />
+          </div>
           <div className="footer-top">
             <div className="footer-cta">
               <p className="section-label">[/contact]</p>

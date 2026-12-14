@@ -1602,6 +1602,36 @@ footer.site-footer {
   position: relative;
   overflow: clip;
 }
+/* The name's film, dimmed and hazy, behind the whole footer. It fades in
+   from the page colour at the top so Projects flows straight into it, and a
+   dark veil keeps every link and line readable. */
+.footer-film-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.footer-film {
+  position: absolute;
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  filter: blur(14px) saturate(1.15);
+  opacity: 0.55;
+}
+.footer-film-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#191918 0%, #191918d9 22%, #19191899 60%, #191918cc 100%),
+    radial-gradient(120% 80% at 50% 100%, transparent 30%, #19191880 100%);
+}
+.site-footer > :not(.footer-film-wrap) {
+  position: relative;
+  z-index: 1;
+}
 .footer-top {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);

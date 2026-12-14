@@ -27,6 +27,11 @@ export function NameReel() {
     const video = videoRef.current!;
     const ctx = canvas.getContext("2d")!;
     const gctx = glow.getContext("2d")!;
+    // The whole footer's hazy backdrop (rendered by the page, inside <footer>).
+    const film = wrap
+      .closest("footer")
+      ?.querySelector<HTMLCanvasElement>(".footer-film");
+    const fctx = film?.getContext("2d");
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const poster = new Image();
     poster.src = POSTER;
@@ -89,6 +94,12 @@ export function NameReel() {
       // The glow is tiny on purpose: CSS blurs it, so detail is wasted.
       glow.width = 96;
       glow.height = Math.max(16, Math.round((96 * height) / width));
+      if (film) {
+        // Low resolution on purpose: CSS softens it into haze.
+        const box = film.getBoundingClientRect();
+        film.width = 320;
+        film.height = Math.max(90, Math.round((320 * box.height) / Math.max(box.width, 1)));
+      }
       draw(true);
     }
 
@@ -116,6 +127,7 @@ export function NameReel() {
       ctx.globalCompositeOperation = "source-over";
       gctx.clearRect(0, 0, glow.width, glow.height);
       cover(gctx, src, glow.width, glow.height);
+      if (film && fctx) cover(fctx, src, film.width, film.height);
     }
 
     function tick(now: number) {
