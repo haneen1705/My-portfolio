@@ -1,0 +1,287 @@
+/* Work experience timeline on /about. Kept in its own file so it stays apart
+   from globals.css. Type follows the Services section: [/label] in Inter,
+   lowercase Newake heading, lime accents on #191918. */
+.xp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  gap: clamp(32px, 5vw, 80px);
+  padding: 140px 6.944% 140px;
+}
+.xp-head {
+  position: sticky;
+  top: 170px;
+  align-self: start;
+}
+.xp-head h2 {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font:
+    44px/1.1 var(--font-display),
+    sans-serif;
+  letter-spacing: -1.2px;
+}
+.xp-count {
+  margin-top: 28px;
+  font-size: 18px;
+  letter-spacing: 0.2em;
+  color: #8d8d8b;
+}
+.xp-count span {
+  color: var(--accent);
+}
+
+.xp-track {
+  --xp-fill: 0;
+  --date-w: 190px;
+  --rail-x: calc(var(--date-w) + 28px);
+  position: relative;
+}
+.xp-rail {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: var(--rail-x);
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: #ffffff1f;
+  pointer-events: none;
+}
+.xp-rail-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  box-shadow: 0 0 12px #a9dc0766;
+  transform: scaleY(var(--xp-fill));
+  transform-origin: top;
+}
+.xp-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.xp-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--date-w) 56px minmax(0, 1fr);
+  padding-bottom: 88px;
+}
+.xp-item:last-child {
+  padding-bottom: 0;
+}
+
+.xp-when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.xp-meta {
+  font-size: 14px;
+  line-height: 1.4;
+  color: #8d8d8b;
+  text-align: right;
+}
+.xp-date {
+  padding-top: 4px;
+  font-size: 18px;
+  line-height: 1.4;
+  letter-spacing: -0.2px;
+  color: #8d8d8b;
+  text-align: right;
+  transition: color 0.4s;
+}
+.xp-item.is-lit .xp-date {
+  color: var(--text);
+}
+/* Marks a date Haneen hasn't confirmed yet: easy to spot, easy to replace. */
+.xp-date.is-pending {
+  justify-self: end;
+  align-self: start;
+  padding: 4px 10px;
+  border: 1px dashed #ffffff4d;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #8d8d8b;
+}
+
+.xp-dot {
+  justify-self: center;
+  width: 14px;
+  height: 14px;
+  margin-top: 7px;
+  border: 2px solid #5a5a58;
+  border-radius: 50%;
+  background: var(--background);
+  transition:
+    border-color 0.4s,
+    background-color 0.4s,
+    box-shadow 0.4s,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.xp-item.is-lit .xp-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 6px #a9dc0726;
+  transform: scale(1.15);
+}
+
+.xp-body {
+  max-width: 620px;
+}
+.xp-company {
+  font:
+    clamp(32px, 3vw, 44px)/1.05 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.02em;
+  transition: color 0.4s;
+}
+.xp-item.is-lit .xp-company {
+  color: var(--accent);
+}
+.xp-role {
+  margin-top: 10px;
+  font-size: 20px;
+  letter-spacing: -0.4px;
+  color: var(--text);
+}
+.xp-summary {
+  margin-top: 14px;
+  font-size: 18px;
+  line-height: 1.5;
+  letter-spacing: -0.2px;
+  color: var(--muted);
+}
+.xp-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.xp-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 1.5px solid #ffffff59;
+  border-radius: 999px;
+  font-size: 16px;
+  letter-spacing: -0.3px;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+.xp-links a:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.xp-links svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Entries rise in once the script is running (so no-JS shows them all). */
+.xp-track[data-live] .xp-item {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.xp-track[data-live] .xp-item.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-track[data-live] .xp-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+html[data-motion="off"] .xp-track[data-live] .xp-item {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+@media (max-width: 900px) {
+  .xp {
+    grid-template-columns: 1fr;
+    gap: 56px;
+    padding: 96px 6% 96px;
+  }
+  .xp-head {
+    position: static;
+  }
+  .xp-head h2 {
+    font-size: 34px;
+    gap: 12px;
+  }
+  .xp-count {
+    margin-top: 16px;
+  }
+  /* Rail on the left; the date sits above the company. */
+  .xp-track {
+    --rail-x: 7px;
+  }
+  .xp-item {
+    grid-template-columns: 14px minmax(0, 1fr);
+    column-gap: 22px;
+    padding-bottom: 64px;
+  }
+  .xp-dot {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+    margin-top: 6px;
+  }
+  .xp-when {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin-bottom: 12px;
+  }
+  .xp-date,
+  .xp-date.is-pending {
+    justify-self: start;
+    padding-top: 0;
+    text-align: left;
+    font-size: 15px;
+  }
+  .xp-meta {
+    font-size: 13px;
+    text-align: left;
+  }
+  .xp-date.is-pending {
+    padding: 3px 9px;
+    font-size: 13px;
+  }
+  .xp-body {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .xp-company {
+    font-size: 30px;
+  }
+  .xp-role {
+    font-size: 18px;
+  }
+  .xp-summary {
+    font-size: 16px;
+  }
+}

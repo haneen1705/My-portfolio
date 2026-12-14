@@ -1,0 +1,278 @@
+/* "Words from the people" carousel. Own file, apart from globals.css. */
+.words {
+  --W: min(860px, 74vw);
+  --H: 520px;
+  padding: 120px 0 140px;
+  overflow: clip;
+}
+.words-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 6.944%;
+  margin-bottom: 56px;
+}
+.words-head h2 {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font:
+    44px/1.1 var(--font-display),
+    sans-serif;
+  letter-spacing: -1.2px;
+}
+.words-controls {
+  display: flex;
+  gap: 12px;
+}
+.words-stage {
+  --drag: 0px;
+  position: relative;
+  height: var(--H);
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+.words-stage.is-dragging {
+  cursor: grabbing;
+}
+.words-stage.is-dragging .words-card {
+  transition: opacity 0.5s !important;
+}
+.words-card {
+  --x: 0px;
+  --w: 0px;
+  --h: 0px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  gap: 10px;
+  width: var(--w);
+  height: var(--h);
+  padding: 10px;
+  border: 1px solid #ffffff1a;
+  border-radius: 18px;
+  background: #232321;
+  box-shadow: 0 24px 50px #00000066;
+  overflow: hidden;
+  transform: translate(calc(-50% + var(--x) + var(--drag)), -50%) perspective(1400px)
+    rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  transition:
+    border-color 0.4s ease,
+    box-shadow 0.4s ease,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s;
+}
+.words-card.is-active {
+  --w: var(--W);
+  --h: var(--H);
+  opacity: 1;
+  pointer-events: auto;
+  cursor: inherit;
+  z-index: 2;
+}
+/* Cursor-following lime glow and tilt on the open card, as on the front
+   project card. */
+.words-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    #a9dc0738,
+    #a9dc070f 30%,
+    transparent 58%
+  );
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.words-card.is-active.is-tracking {
+  border-color: #a9dc0759;
+  box-shadow:
+    0 40px 70px -30px #000e,
+    0 0 48px -12px #a9dc0740,
+    0 2px 0 #ffffff12 inset;
+  transition:
+    transform 0.25s ease-out,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease,
+    width 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s;
+}
+.words-card.is-active.is-tracking::after {
+  opacity: 1;
+}
+.words-stage.is-dragging .words-card::after {
+  opacity: 0;
+}
+.words-card[data-d="1"],
+.words-card[data-d="-1"] {
+  --w: 112px;
+  --h: calc(var(--H) * 0.78);
+  opacity: 1;
+  pointer-events: auto;
+}
+.words-card[data-d="2"],
+.words-card[data-d="-2"] {
+  --w: 84px;
+  --h: calc(var(--H) * 0.58);
+  opacity: 0.75;
+  pointer-events: auto;
+}
+.words-card[data-d="1"] { --x: calc(var(--W) / 2 + 18px + 56px); }
+.words-card[data-d="-1"] { --x: calc(var(--W) / -2 - 18px - 56px); }
+.words-card[data-d="2"] { --x: calc(var(--W) / 2 + 18px + 112px + 14px + 42px); }
+.words-card[data-d="-2"] { --x: calc(var(--W) / -2 - 18px - 112px - 14px - 42px); }
+/* cards further out wait just past the slips, invisible */
+.words-card:not(.is-active):not([data-d="1"]):not([data-d="-1"]):not([data-d="2"]):not([data-d="-2"]) {
+  --w: 60px;
+  --h: calc(var(--H) * 0.4);
+  --x: calc((var(--W) / 2 + 300px) * var(--d) / var(--far));
+}
+
+.words-body {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 18px 18px 22px;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.words-card.is-active .words-body {
+  opacity: 1;
+  transition-delay: 0.25s;
+}
+.words-card:not(.is-active) .words-body {
+  flex: 0 0 0;
+  padding: 0;
+}
+.words-body blockquote {
+  margin: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.words-body blockquote p + p {
+  margin-top: 10px;
+}
+.words-body blockquote p {
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: -0.3px;
+  color: #ecebe8;
+}
+.words-name {
+  font:
+    24px/1.1 var(--font-display),
+    sans-serif;
+  color: var(--accent);
+}
+.words-title,
+.words-rel {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #8d8d8b;
+}
+.words-face {
+  flex: 0 0 32%;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--background);
+  overflow: hidden;
+  transition: flex-basis 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.words-card:not(.is-active) .words-face {
+  flex: 1 1 auto;
+}
+.words-card:nth-child(3n + 2) .words-face {
+  background: #f2f1ee;
+}
+.words-card:nth-child(3n + 3) .words-face {
+  background: #d0d0cf;
+}
+.words-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+.words-face span {
+  font:
+    clamp(56px, 7vw, 120px)/1 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.words-card:not(.is-active) .words-face span {
+  font-size: 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .words-card,
+  .words-body,
+  .words-face {
+    transition: none !important;
+  }
+}
+html[data-motion="off"] .words-card,
+html[data-motion="off"] .words-body,
+html[data-motion="off"] .words-face {
+  transition: none !important;
+}
+
+@media (max-width: 900px) {
+  .words {
+    --W: 82vw;
+    --H: 640px;
+    padding: 96px 0 110px;
+  }
+  .words-head {
+    padding: 0 6%;
+    margin-bottom: 36px;
+  }
+  .words-head h2 {
+    font-size: 34px;
+    gap: 12px;
+  }
+  /* Phone: portrait on top, quote below; slips peek in at the edges. */
+  .words-card.is-active {
+    flex-direction: column;
+  }
+  .words-card.is-active .words-face {
+    flex: 0 0 72px;
+    order: -1;
+  }
+  .words-body {
+    padding: 14px 10px 10px;
+  }
+  .words-body blockquote p {
+    font-size: 15px;
+  }
+  .words-card[data-d="1"],
+  .words-card[data-d="-1"] {
+    --w: 44px;
+  }
+  .words-card[data-d="1"] { --x: calc(var(--W) / 2 + 12px + 22px); }
+  .words-card[data-d="-1"] { --x: calc(var(--W) / -2 - 12px - 22px); }
+  .words-card[data-d="2"],
+  .words-card[data-d="-2"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
