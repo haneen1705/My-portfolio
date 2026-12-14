@@ -3,6 +3,7 @@ import { site } from "@/data/site";
 import { featuredProjects } from "@/data/featured-projects";
 import { MotionControl } from "@/components/motion-control";
 import { NameReel } from "@/components/name-reel";
+import { RESUME_URL } from "@/components/resume-link";
 
 /* The site footer, shared by every page: contact CTA, quick links, the
    "stillness in motion" tagline and the name cut out of the background film.
@@ -49,6 +50,28 @@ export function SiteFooter({ home = "/" }: { home?: string }) {
                 <path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.4-4.1A8 8 0 1 1 20 11.6Z" />
                 <path d="M9 8.8c0 3.3 2.9 6.2 6.2 6.2l1.1-1.4-1.9-1-.9.8a4.6 4.6 0 0 1-2.9-2.9l.8-.9-1-1.9Z" />
               </svg>
+            </a>
+            <a
+              className="button button-secondary"
+              href={RESUME_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View resume
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 12 12"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M1.5 10.5 10.5 1.5M4 1.5h6.5V8" />
+              </svg>
+              <span className="visually-hidden"> (opens in a new tab)</span>
             </a>
           </div>
           <a className="footer-email" href={`mailto:${site.email}`}>
