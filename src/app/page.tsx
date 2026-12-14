@@ -4,6 +4,7 @@ import { site } from "@/data/site";
 import { TalkButton } from "@/components/talk-button";
 import { MotionControl } from "@/components/motion-control";
 import { MobileMenu } from "@/components/mobile-menu";
+import { ResumeLink } from "@/components/resume-link";
 import { ShootingStars } from "@/components/shooting-stars";
 import { RainOnGlass } from "@/components/rain-on-glass";
 import { NameReel } from "@/components/name-reel";
@@ -37,6 +38,7 @@ export default function Home() {
           <a href="#about">About</a>
           <Link href="/work">Work</Link>
           <a href="#contact">Contact</a>
+          <ResumeLink />
         </nav>
         <MobileMenu />
       </header>

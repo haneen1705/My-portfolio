@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AboutScene } from "@/components/about-scene";
 import { SkillStack } from "@/components/skill-stack";
 import { MobileMenu } from "@/components/mobile-menu";
+import { ResumeLink } from "@/components/resume-link";
 import { MotionControl } from "@/components/motion-control";
 import { site } from "@/data/site";
 
@@ -37,6 +38,7 @@ export default function AboutPage() {
           </a>
           <Link href="/work">Work</Link>
           <a href="#contact">Contact</a>
+          <ResumeLink />
         </nav>
         <MobileMenu home="/" aboutHref="#main" />
       </header>

@@ -1,0 +1,87 @@
+/* Outlined pill, matching the white-outlined "Open ↗" cursor pill. Kept in
+   its own file so it sits apart from the rest of the nav styles. */
+.resume-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 18px 6px 20px;
+  border: 1.5px solid #ffffffcc;
+  border-radius: 999px;
+  background: #19191873;
+  color: #fff;
+  font-size: 20px;
+  letter-spacing: -0.8px;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.resume-link-arrow {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    transform 0.2s,
+    stroke 0.2s;
+}
+.resume-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.resume-link:hover .resume-link-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* Desktop nav: line the text links up with the pill's middle. */
+.header > nav[aria-label="Main navigation"] {
+  align-items: center;
+}
+@media (max-width: 1100px) {
+  .header nav .resume-link {
+    font-size: 17px;
+    padding: 5px 15px 5px 17px;
+    min-height: 40px;
+  }
+}
+
+/* Over the lime About field the header turns ink-dark; the pill follows. */
+body.on-lime .header .resume-link {
+  border-color: var(--background);
+  background: transparent;
+  color: var(--background);
+}
+body.on-lime .header .resume-link-arrow {
+  stroke: var(--background);
+}
+
+/* Mobile menu: a bigger pill under the page links. */
+.mobile-menu .resume-link {
+  align-self: flex-start;
+  min-height: 52px;
+  margin: -24px 0 44px;
+  padding: 8px 22px 8px 24px;
+  font-size: 20px;
+  background: transparent;
+}
+.mobile-menu .resume-link-arrow {
+  width: 13px;
+  height: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resume-link,
+  .resume-link-arrow {
+    transition: none;
+  }
+  .resume-link:hover .resume-link-arrow {
+    transform: none;
+  }
+}
