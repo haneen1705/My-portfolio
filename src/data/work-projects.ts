@@ -2,8 +2,7 @@ import { featuredProjects, type FeaturedProject } from "@/data/featured-projects
 
 /*
  * Everything on /work: the home page's featured projects plus the ones that only
- * live here. Tadawena and Ophelia still use placeholder title cards until their
- * Behance covers come in; descriptions come only from each project's own page.
+ * live here. Descriptions come only from each project's own page.
  */
 export const moreProjects: FeaturedProject[] = [
   {
@@ -13,10 +12,10 @@ export const moreProjects: FeaturedProject[] = [
     tags: "HEALTHCARE · WEBSITE",
     description:
       "The website of an Egyptian food-supplement maker, presenting its Vitamin D3 range and contract manufacturing.",
-    cover: "/assets/projects/tadawena.webp",
-    width: 900,
-    height: 1200,
-    alt: "Tadawena title card",
+    cover: "/assets/projects/tadawena-cover.webp",
+    width: 1600,
+    height: 1137,
+    alt: "Tadawena website on a laptop, its pages flowing over a stone ledge",
     href: "https://tadawena.com",
   },
   {
@@ -38,10 +37,10 @@ export const moreProjects: FeaturedProject[] = [
     kind: "Luxury e-commerce · Web design",
     tags: "LUXURY E-COMMERCE · WEB DESIGN",
     description: "A luxury e-commerce experience.",
-    cover: "/assets/projects/ophelia.webp",
-    width: 900,
+    cover: "/assets/projects/ophelia-cover.webp",
+    width: 1600,
     height: 1200,
-    alt: "Ophelia title card",
+    alt: "Ophelia jewellery storefront on a laptop held up on one hand",
     href: "https://www.behance.net/gallery/248183135/Ophelia-Luxury-E-Commerce-Experience",
   },
 ];
