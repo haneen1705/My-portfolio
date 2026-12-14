@@ -4,7 +4,7 @@ import { AboutScene } from "@/components/about-scene";
 import { SkillStack } from "@/components/skill-stack";
 import { MobileMenu } from "@/components/mobile-menu";
 import { ResumeLink } from "@/components/resume-link";
-import { MotionControl } from "@/components/motion-control";
+import { SiteFooter } from "@/components/site-footer";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -45,22 +45,7 @@ export default function AboutPage() {
       <main id="main" className="about-page">
         <AboutScene />
         <SkillStack />
-        <footer id="contact">
-          <div>
-            <p className="section-label">[/contact]</p>
-            <h2>
-              Have a project? <span>Let’s talk.</span>
-            </h2>
-            <a
-              className="contact-link"
-              href={site.email ? `mailto:${site.email}` : site.socials[1].href}
-            >
-              {site.email || "Connect with me on LinkedIn"}{" "}
-              <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-          <MotionControl />
-        </footer>
+        <SiteFooter />
       </main>
     </>
   );
