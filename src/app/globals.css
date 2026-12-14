@@ -2209,10 +2209,10 @@ footer.site-footer {
   inset: 0;
   background: linear-gradient(
     #191918 0%,
-    #191918f2 18%,
-    #191918bf 40%,
-    #19191899 70%,
-    #19191880 100%
+    #191918f5 18%,
+    #191918d1 40%,
+    #191918b3 70%,
+    #1919189e 100%
   );
 }
 .site-footer > :not(.footer-film-wrap) {
