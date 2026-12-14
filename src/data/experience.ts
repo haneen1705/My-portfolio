@@ -39,6 +39,7 @@ export const EXPERIENCE: Experience[] = [
     links: [
       { label: "tadawena.com", href: "https://tadawena.com/" },
       { label: "yume-crochetes.store", href: "https://yume-crochetes.store/" },
+      { label: "brainstory.app", href: "https://brainstory.app/" },
     ],
   },
   {
