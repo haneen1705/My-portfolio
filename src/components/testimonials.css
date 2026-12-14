@@ -28,10 +28,18 @@
   gap: 12px;
 }
 .words-stage {
+  --drag: 0px;
   position: relative;
   height: var(--H);
   touch-action: pan-y;
   user-select: none;
+  cursor: grab;
+}
+.words-stage.is-dragging {
+  cursor: grabbing;
+}
+.words-stage.is-dragging .words-card {
+  transition: opacity 0.5s !important;
 }
 .words-card {
   --x: 0px;
@@ -50,11 +58,14 @@
   background: #232321;
   box-shadow: 0 24px 50px #00000066;
   overflow: hidden;
-  transform: translate(calc(-50% + var(--x)), -50%);
+  transform: translate(calc(-50% + var(--x) + var(--drag)), -50%) perspective(1400px)
+    rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   opacity: 0;
   pointer-events: none;
   cursor: pointer;
   transition:
+    border-color 0.4s ease,
+    box-shadow 0.4s ease,
     transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
     width 0.7s cubic-bezier(0.22, 1, 0.36, 1),
     height 0.7s cubic-bezier(0.22, 1, 0.36, 1),
@@ -65,8 +76,46 @@
   --h: var(--H);
   opacity: 1;
   pointer-events: auto;
-  cursor: auto;
+  cursor: inherit;
   z-index: 2;
+}
+/* Cursor-following lime glow and tilt on the open card, as on the front
+   project card. */
+.words-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    #a9dc0738,
+    #a9dc070f 30%,
+    transparent 58%
+  );
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.words-card.is-active.is-tracking {
+  border-color: #a9dc0759;
+  box-shadow:
+    0 40px 70px -30px #000e,
+    0 0 48px -12px #a9dc0740,
+    0 2px 0 #ffffff12 inset;
+  transition:
+    transform 0.25s ease-out,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease,
+    width 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s;
+}
+.words-card.is-active.is-tracking::after {
+  opacity: 1;
+}
+.words-stage.is-dragging .words-card::after {
+  opacity: 0;
 }
 .words-card[data-d="1"],
 .words-card[data-d="-1"] {
