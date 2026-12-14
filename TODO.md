@@ -75,3 +75,11 @@ The new film is Haneen's crosswalk time-lapse (one continuous shot, no flashes; 
 - [x] Make the name a mask onto the footer's background film instead of a second video playing inside it.
 
 The letters now copy exactly the patch of the background film behind them, so the name reads as a cut-out in the dark wash. A lime-white lift inside the letters and a darker pool around the name keep it readable when dark figures pass behind. The separate blurred glow is removed. Verified at 1440×900 and iPhone 13 with no console errors.
+
+- [x] Add a Services section after Projects with the pinned scroll animation from Haneen's reference video.
+
+`src/components/services-scroll.tsx` with data in `src/data/services.ts`. The section pins while you scroll: on the left `[/services]`, "what i can do for you" and a 01 / 08 counter; in the middle a ticked ring that fills in lime as you go, with a 9×9 lime dot icon that dissolves and re-forms dot by dot for each service; on the right the eight services slide up past a reading line, the one on the line turns white and shows its description (others fade out). Phones keep the pin with a smaller ring beside the list. Reduced motion gets a plain list with every description and no pinning. Verified at 1440×900, iPhone 13 and with reduced motion, no console errors.
+
+- [x] Add WhatsApp and email next to "Work with me" in the footer.
+
+`site.email` is now haneenalmetwally.wrk@gmail.com (so "Work with me", the floating Let's talk button and the mobile menu open email), plus `site.whatsapp` for a WhatsApp button (wa.me link, opens in a new tab) and the address shown as a link under the buttons.

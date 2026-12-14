@@ -2215,6 +2215,28 @@ footer.site-footer {
   background: linear-gradient(#2b2d2e, #383a3b);
   box-shadow: inset 0 2px 4px #0006, 0 1px 2px #0003;
 }
+.footer-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.footer-email {
+  display: inline-block;
+  margin-top: 22px;
+  font-size: 18px;
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: #ffffff40;
+  text-underline-offset: 6px;
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+}
+.footer-email:hover,
+.footer-email:focus-visible {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
 .footer-links {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, auto));
@@ -2331,5 +2353,228 @@ footer.site-footer {
   }
   .footer-bottom p {
     width: 100%;
+  }
+}
+
+/* ---------- Services: pinned list, ring and dot icons (services-scroll.tsx) ---------- */
+.services {
+  --svc-step: 46vh;
+  position: relative;
+  height: calc(100vh + (var(--svc-count) - 1) * var(--svc-step));
+  height: calc(100svh + (var(--svc-count) - 1) * var(--svc-step));
+}
+.svc-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.45fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+  padding: 150px 6.944% 40px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.svc-intro h2 {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font:
+    44px/1.1 var(--font-display),
+    sans-serif;
+  letter-spacing: -1.2px;
+}
+.svc-count {
+  margin-top: 28px;
+  font-size: 18px;
+  letter-spacing: 0.2em;
+  color: #8d8d8b;
+}
+.svc-count span {
+  color: var(--accent);
+}
+.svc-ring {
+  position: relative;
+  width: clamp(170px, 17vw, 250px);
+  aspect-ratio: 1;
+}
+.svc-ring > svg:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.svc-ticks,
+.svc-arc {
+  fill: none;
+}
+.svc-ticks {
+  stroke: #ffffff2e;
+  stroke-width: 7;
+  stroke-dasharray: 1 4.5;
+}
+.svc-arc {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+.svc-icon {
+  position: absolute;
+  inset: 27%;
+  width: 46%;
+  height: 46%;
+}
+.svc-dot {
+  fill: #ffffff1a;
+  transition:
+    fill 0.35s,
+    r 0.35s;
+}
+.svc-dot.is-on {
+  fill: var(--accent);
+}
+.svc-window {
+  --svc-item: 150px;
+  position: relative;
+  height: 100%;
+  /* Fade the list out above and below the reading line. */
+  -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent);
+  mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent);
+}
+.svc-list {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  margin: calc(var(--svc-item) / -2) 0 0;
+  padding: 0;
+  list-style: none;
+  will-change: transform;
+}
+.svc-list li {
+  height: var(--svc-item);
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+}
+.svc-list h3 {
+  margin: 0;
+  font:
+    clamp(30px, 3vw, 44px)/1.05 var(--font-display),
+    sans-serif;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  color: #ffffff66;
+  transition: color 0.3s;
+}
+.svc-list li.is-active h3 {
+  color: var(--text);
+}
+.svc-desc {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.svc-list li.is-active .svc-desc {
+  opacity: 1;
+  transform: none;
+}
+.svc-kicker {
+  margin-bottom: 6px;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+@media (max-width: 900px) {
+  .services {
+    --svc-step: 40vh;
+  }
+  .svc-pin {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 24px 20px;
+    padding: 120px 6% 24px;
+  }
+  .svc-intro {
+    grid-column: 1 / -1;
+  }
+  .svc-intro h2 {
+    font-size: 30px;
+    gap: 10px;
+  }
+  .svc-intro h2 .section-label {
+    font-size: 20px;
+  }
+  .svc-count {
+    margin-top: 14px;
+    font-size: 15px;
+  }
+  .svc-ring {
+    width: 92px;
+    align-self: center;
+  }
+  .svc-window {
+    --svc-item: 170px;
+  }
+  .svc-list li {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 10px;
+  }
+  .svc-list h3 {
+    font-size: 24px;
+  }
+  .svc-desc {
+    font-size: 15px;
+  }
+}
+/* Reduced motion: no pinning, just the list with every description. */
+@media (prefers-reduced-motion: reduce) {
+  .services {
+    height: auto;
+    padding: 80px 0;
+  }
+  .svc-pin {
+    position: static;
+    height: auto;
+    display: block;
+    padding-top: 0;
+  }
+  .svc-ring,
+  .svc-count {
+    display: none;
+  }
+  .svc-window {
+    height: auto;
+    margin-top: 40px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .svc-list {
+    position: static;
+    margin: 0;
+    transform: none !important;
+  }
+  .svc-list li {
+    height: auto;
+    padding: 24px 0;
+    border-top: 1px solid #ffffff14;
+  }
+  .svc-list h3 {
+    color: var(--text);
+  }
+  .svc-desc {
+    opacity: 1;
+    transform: none;
   }
 }
