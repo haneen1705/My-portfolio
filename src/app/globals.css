@@ -2160,3 +2160,176 @@ html[data-motion="off"] .about-now p {
     gap: 40px;
   }
 }
+
+/* ---------- Footer: CTA, quick links, video-filled name ---------- */
+footer.site-footer {
+  display: block;
+  position: relative;
+  overflow: clip;
+}
+/* The name's film playing behind the whole footer, like brainstory.app: it
+   fades in from the page colour at the top (so Projects flows into it) and
+   is clearly visible by the bottom, under a light dark wash for legibility. */
+.footer-film-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.footer-film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.footer-film-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    #191918 0%,
+    #191918f2 18%,
+    #191918bf 40%,
+    #19191899 70%,
+    #19191880 100%
+  );
+}
+.site-footer > :not(.footer-film-wrap) {
+  position: relative;
+  z-index: 1;
+}
+.footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+.footer-cta h2 {
+  max-width: 11ch;
+}
+/* "Work with me" uses the shared skeuomorphic .button, like every other
+   button on the site, with the same pressed state as Pause motion. */
+.footer-cta-button:active {
+  transform: translateY(1px);
+  background: linear-gradient(#2b2d2e, #383a3b);
+  box-shadow: inset 0 2px 4px #0006, 0 1px 2px #0003;
+}
+.footer-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  justify-content: space-between;
+  gap: 32px;
+  padding-top: 8px;
+}
+.footer-heading {
+  margin-bottom: 18px;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: #8d8d8b;
+}
+.footer-links ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.footer-links a {
+  font-size: 18px;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+.footer-links a:hover,
+.footer-links a:focus-visible,
+.back-to-top:hover {
+  color: var(--accent);
+}
+
+.footer-tagline {
+  margin: 96px 0 0;
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 20px;
+  letter-spacing: 0.5em;
+  /* balance the trailing letter-space so the line stays truly centred */
+  padding-left: 0.5em;
+  color: var(--muted);
+}
+.name-reel {
+  position: relative;
+  margin: 44px 0 40px;
+}
+.name-reel::before {
+  /* A darker pool around the name so the cut-out letters stand out. */
+  content: "";
+  position: absolute;
+  inset: -40% -6%;
+  background: radial-gradient(closest-side, #191918b3, #19191800);
+  pointer-events: none;
+}
+.name-reel-name {
+  position: relative;
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 4px 18px #0009);
+}
+.name-reel-video {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  opacity: 0;
+  pointer-events: none;
+}
+.footer-bottom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 28px;
+  border-top: 1px solid #ffffff20;
+  color: var(--muted);
+  font-size: 16px;
+}
+/* A soft shadow keeps footer type crisp over the moving film. */
+.site-footer p,
+.site-footer h2,
+.site-footer a:not(.button) {
+  text-shadow: 0 1px 12px #000c;
+}
+.back-to-top {
+  color: var(--muted);
+  transition: color 0.2s;
+}
+@media (max-width: 900px) {
+  .footer-top {
+    grid-template-columns: 1fr;
+  }
+  .footer-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+  }
+  .footer-links > div:last-child {
+    grid-column: 1 / -1;
+  }
+  .footer-links > div:last-child ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer-tagline {
+    margin-top: 64px;
+    font-size: 14px;
+    letter-spacing: 0.4em;
+    padding-left: 0.4em;
+  }
+  .name-reel {
+    margin: 14px 0 28px;
+  }
+  .footer-bottom {
+    flex-wrap: wrap;
+    font-size: 15px;
+  }
+  .footer-bottom p {
+    width: 100%;
+  }
+}

@@ -6,6 +6,7 @@ import { MotionControl } from "@/components/motion-control";
 import { MobileMenu } from "@/components/mobile-menu";
 import { ShootingStars } from "@/components/shooting-stars";
 import { RainOnGlass } from "@/components/rain-on-glass";
+import { NameReel } from "@/components/name-reel";
 import { ProjectDeck } from "@/components/project-deck";
 import { featuredProjects } from "@/data/featured-projects";
 
@@ -146,21 +147,77 @@ export default function Home() {
           </div>
         </section>
         <ProjectDeck items={featuredProjects} />
-        <footer id="contact">
-          <div>
-            <p className="section-label">[/contact]</p>
-            <h2>
-              Have a project? <span>Let’s talk.</span>
-            </h2>
-            <a
-              className="contact-link"
-              href={site.email ? `mailto:${site.email}` : site.socials[1].href}
-            >
-              {site.email || "Connect with me on LinkedIn"}{" "}
-              <span aria-hidden="true">↗</span>
+        <footer id="contact" className="site-footer">
+          <div className="footer-film-wrap" aria-hidden="true">
+            <canvas className="footer-film" />
+          </div>
+          <div className="footer-top">
+            <div className="footer-cta">
+              <p className="section-label">[/contact]</p>
+              <h2>
+                Have a project? <span>Let’s talk.</span>
+              </h2>
+              <a
+                className="button footer-cta-button"
+                href={site.email ? `mailto:${site.email}` : site.socials[1].href}
+              >
+                Work with me
+                <img src="/assets/aa06c.svg" width="24" height="24" alt="" />
+              </a>
+            </div>
+            <nav className="footer-links" aria-label="Footer">
+              <div>
+                <p className="footer-heading">[/explore]</p>
+                <ul>
+                  <li>
+                    <a href="#main">Home</a>
+                  </li>
+                  <li>
+                    <Link href="/about">About</Link>
+                  </li>
+                  <li>
+                    <Link href="/work">Work</Link>
+                  </li>
+                  <li>
+                    <a href="#contact">Contact</a>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <p className="footer-heading">[/projects]</p>
+                <ul>
+                  {featuredProjects.map((p) => (
+                    <li key={p.slug}>
+                      <a href={p.href} target="_blank" rel="noreferrer">
+                        {p.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="footer-heading">[/follow]</p>
+                <ul>
+                  {site.socials.map((s) => (
+                    <li key={s.name}>
+                      <a href={s.href} target="_blank" rel="noreferrer">
+                        {s.name} <span aria-hidden="true">↗</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </nav>
+          </div>
+          <p className="footer-tagline">stillness in motion</p>
+          <NameReel />
+          <div className="footer-bottom">
+            <p>© {new Date().getFullYear()} {site.name}</p>
+            <MotionControl />
+            <a className="back-to-top" href="#main">
+              Back to top <span aria-hidden="true">↑</span>
             </a>
           </div>
-          <MotionControl />
         </footer>
       </main>
       <TalkButton />
