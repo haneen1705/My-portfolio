@@ -1611,19 +1611,12 @@ footer.site-footer {
 .footer-cta h2 {
   max-width: 11ch;
 }
-.footer-cta-button {
-  background: var(--accent);
-  border-color: #7fa600;
-  color: #191918;
-  font-weight: 500;
-  box-shadow:
-    0 3px 5px #0006,
-    inset 0 1px #ffffff80;
-}
-.footer-cta-button:hover {
-  box-shadow:
-    0 8px 28px #a9dc0740,
-    inset 0 1px #ffffff80;
+/* "Work with me" uses the shared skeuomorphic .button, like every other
+   button on the site, with the same pressed state as Pause motion. */
+.footer-cta-button:active {
+  transform: translateY(1px);
+  background: linear-gradient(#2b2d2e, #383a3b);
+  box-shadow: inset 0 2px 4px #0006, 0 1px 2px #0003;
 }
 .footer-links {
   display: grid;

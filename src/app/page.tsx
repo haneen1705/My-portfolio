@@ -158,7 +158,8 @@ export default function Home() {
                 className="button footer-cta-button"
                 href={site.email ? `mailto:${site.email}` : site.socials[1].href}
               >
-                Work with me <span aria-hidden="true">↗</span>
+                Work with me
+                <img src="/assets/aa06c.svg" width="24" height="24" alt="" />
               </a>
             </div>
             <nav className="footer-links" aria-label="Footer">
