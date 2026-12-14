@@ -29,6 +29,16 @@
 }
 .life-strip {
   padding: 24px 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.life-strip[data-dragging] {
+  cursor: grabbing;
+}
+.life-strip[data-still] {
+  cursor: auto;
+  touch-action: auto;
 }
 .life-track {
   display: flex;

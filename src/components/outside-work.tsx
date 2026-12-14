@@ -6,7 +6,8 @@ import "./outside-work.css";
 /* "Outside of work": an endless strip of photo cards, like the hero strip on
    faizur.com/work. It drifts left on its own; scrolling the page pushes it
    faster, in the direction you scroll, and it eases back to its drift.
-   Hover slows it right down. Reduced motion / Pause motion: the strip stands
+   It can be dragged or swiped by hand and flung; it carries on in the
+   direction it was thrown. Hover slows it down. Reduced motion / Pause motion: the strip stands
    still and can be scrolled sideways by hand. */
 
 const PHOTOS = [
@@ -25,7 +26,7 @@ const PHOTOS = [
   { src: "/assets/life/life-13.webp", alt: "A quiet city street at night" },
 ];
 
-const DRIFT = 40; // px per second when nothing else is happening
+const DRIFT = 70; // px per second when nothing else is happening
 
 export function OutsideWork() {
   const stripRef = useRef<HTMLDivElement>(null);
@@ -43,6 +44,7 @@ export function OutsideWork() {
     let boost = 0; // extra px/s from page scroll, decays back to 0
     let dir = 1; // 1 = drift left, -1 = drift right
     let hover = false;
+    let drag: { id: number; px: number; t: number; v: number } | null = null;
     let visible = false;
     let raf = 0;
     let last = 0;
@@ -54,9 +56,11 @@ export function OutsideWork() {
       raf = 0;
       const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
       last = t;
-      const speed = (DRIFT * dir + boost) * (hover ? 0.2 : 1);
-      boost *= Math.pow(0.04, dt); // eases out over about a second
-      x -= speed * dt;
+      if (!drag) {
+        const speed = (DRIFT * dir + boost) * (hover ? 0.35 : 1);
+        boost *= Math.pow(0.08, dt); // eases out over about a second
+        x -= speed * dt;
+      }
       const w = half();
       if (w > 0) {
         x %= w;
@@ -93,6 +97,51 @@ export function OutsideWork() {
       boost = Math.max(-900, Math.min(900, boost + dy * 6));
     };
 
+    // Drag / swipe by hand. Vertical swipes still scroll the page
+    // (touch-action: pan-y), sideways ones move the strip.
+    const onDown = (e: PointerEvent) => {
+      if (still() || (e.pointerType === "mouse" && e.button !== 0)) return;
+      drag = { id: e.pointerId, px: e.clientX, t: performance.now(), v: 0 };
+      boost = 0;
+      strip.setPointerCapture(e.pointerId);
+      strip.dataset.dragging = "";
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const now = performance.now();
+      const dx = e.clientX - drag.px;
+      const dt = Math.max(1, now - drag.t) / 1000;
+      drag.v = drag.v * 0.6 + (dx / dt) * 0.4; // smoothed px/s, + = rightwards
+      drag.px = e.clientX;
+      drag.t = now;
+      x += dx;
+      loop();
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const recent = performance.now() - drag.t < 80;
+      const v = recent ? drag.v : 0;
+      if (Math.abs(v) > 30) {
+        dir = v > 0 ? -1 : 1;
+        boost = Math.max(-2400, Math.min(2400, -v)) - DRIFT * dir;
+      }
+      drag = null;
+      delete strip.dataset.dragging;
+    };
+    // Trackpad sideways swipes move it too.
+    const onWheel = (e: WheelEvent) => {
+      if (still() || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      x -= e.deltaX;
+      dir = e.deltaX > 0 ? 1 : -1;
+      loop();
+    };
+    strip.addEventListener("pointerdown", onDown);
+    strip.addEventListener("pointermove", onMove);
+    strip.addEventListener("pointerup", onUp);
+    strip.addEventListener("pointercancel", onUp);
+    strip.addEventListener("wheel", onWheel, { passive: false });
+
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible) loop();
@@ -114,6 +163,11 @@ export function OutsideWork() {
       halt();
       io.disconnect();
       mo.disconnect();
+      strip.removeEventListener("pointerdown", onDown);
+      strip.removeEventListener("pointermove", onMove);
+      strip.removeEventListener("pointerup", onUp);
+      strip.removeEventListener("pointercancel", onUp);
+      strip.removeEventListener("wheel", onWheel);
       strip.removeEventListener("pointerenter", onEnter);
       strip.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("scroll", onScroll);

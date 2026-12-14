@@ -92,9 +92,12 @@ export function ExperienceTimeline() {
         <ol className="xp-list">
         {EXPERIENCE.map((x) => (
           <li key={x.company} className="xp-item">
-            <p className={`xp-date${x.dates ? "" : " is-pending"}`}>
-              {x.dates ?? "Dates to confirm"}
-            </p>
+            <div className="xp-when">
+              <p className={`xp-date${x.dates ? "" : " is-pending"}`}>
+                {x.dates ?? "Dates to confirm"}
+              </p>
+              {x.meta && <p className="xp-meta">{x.meta}</p>}
+            </div>
             <span className="xp-dot" aria-hidden="true" />
             <div className="xp-body">
               <h3 className="xp-company">{x.company}</h3>

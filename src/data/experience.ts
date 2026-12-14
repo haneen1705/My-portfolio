@@ -9,6 +9,8 @@ export type Experience = {
   role: string;
   /** e.g. "Jan 2025 – Present"; null = not confirmed yet */
   dates: string | null;
+  /** employment type and place, e.g. "Part-time · Remote" */
+  meta?: string;
   summary: string;
   links: ExperienceLink[];
 };
@@ -17,7 +19,8 @@ export const EXPERIENCE: Experience[] = [
   {
     company: "Orpeaks",
     role: "UI / UX Designer",
-    dates: null,
+    dates: "Sep 2026 – Present",
+    meta: "Part-time · Remote",
     summary:
       "Designing interfaces for Orpeaks clients, plus their social media and branding, from the first concept to what goes live.",
     links: [
@@ -28,10 +31,11 @@ export const EXPERIENCE: Experience[] = [
   },
   {
     company: "Freelance",
-    role: "Product & Web Designer",
-    dates: null,
+    role: "User Experience Designer",
+    dates: "Feb 2025 – Present",
+    meta: "Freelance · Remote",
     summary:
-      "Designing and building websites and online stores for my own clients, from research and UX to the shipped site.",
+      "Designing websites and online stores for my own clients, from research and UX to the shipped site.",
     links: [
       { label: "tadawena.com", href: "https://tadawena.com/" },
       { label: "yume-crochetes.store", href: "https://yume-crochetes.store/" },
@@ -39,10 +43,11 @@ export const EXPERIENCE: Experience[] = [
   },
   {
     company: "Azzrk",
-    role: "UI / UX Design Intern",
-    dates: null,
+    role: "User Experience Design Intern",
+    dates: "Oct 2025 – Dec 2025",
+    meta: "Internship · Remote",
     summary:
-      "My internship: working with the product team on real screens, user flows and design reviews.",
+      "Hands-on work creating user-centred interfaces and improving the product's usability.",
     links: [],
   },
 ];

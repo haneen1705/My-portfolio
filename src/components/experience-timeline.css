@@ -72,6 +72,18 @@
   padding-bottom: 0;
 }
 
+.xp-when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.xp-meta {
+  font-size: 14px;
+  line-height: 1.4;
+  color: #8d8d8b;
+  text-align: right;
+}
 .xp-date {
   padding-top: 4px;
   font-size: 18px;
@@ -235,15 +247,25 @@ html[data-motion="off"] .xp-track[data-live] .xp-item {
     align-self: start;
     margin-top: 6px;
   }
-  .xp-date,
-  .xp-date.is-pending {
+  .xp-when {
     grid-column: 2;
     grid-row: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin-bottom: 12px;
+  }
+  .xp-date,
+  .xp-date.is-pending {
     justify-self: start;
     padding-top: 0;
-    margin-bottom: 12px;
     text-align: left;
     font-size: 15px;
+  }
+  .xp-meta {
+    font-size: 13px;
+    text-align: left;
   }
   .xp-date.is-pending {
     padding: 3px 9px;
