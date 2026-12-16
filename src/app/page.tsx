@@ -59,9 +59,17 @@ export default function Home() {
           </div>
           <div className="hero-shade" />
           <RainOnGlass />
-          <h1 id="hero-title">
-            a little <span>chaos</span>.<br />a lot of intention.
-          </h1>
+          <div className="hero-head">
+            <h1 id="hero-title">
+              a little <span>chaos</span>.<br />a lot of intention.
+            </h1>
+            <Link className="button hero-cta" href="/work">
+              View my work{" "}
+              <span className="hero-cta-arrow" aria-hidden="true">
+                →
+              </span>
+            </Link>
+          </div>
           <div className="hero-bottom">
             <p>work fast, live slow</p>
             <div className="follow">

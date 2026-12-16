@@ -551,10 +551,10 @@ export function AboutScene() {
             <p>work fast, live slow.</p>
           </div>
           <div className="about-copy-actions">
-            <Link className="about-cta" href="#contact">
+            <Link className="button about-cta" href="#contact">
               Let’s talk <span aria-hidden="true">↗</span>
             </Link>
-            <Link className="about-cta ghost" href="/work">
+            <Link className="button button-secondary about-cta" href="/work">
               See my work <span aria-hidden="true">→</span>
             </Link>
           </div>
