@@ -249,6 +249,7 @@ export function WorkCluster({ items }: { items: FeaturedProject[] }) {
                   fill
                   sizes="(max-width: 700px) 45vw, 22vw"
                   priority={i < 2}
+                  style={p.focus ? { objectPosition: p.focus } : undefined}
                 />
               </a>
             );

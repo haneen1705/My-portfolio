@@ -25,10 +25,11 @@ export const moreProjects: FeaturedProject[] = [
     tags: "EDTECH · WEB APP",
     description:
       "An adaptive study companion that guides students through focused sessions and shares progress summaries with parents.",
-    cover: "/assets/projects/focuslens-cover.webp",
-    width: 900,
-    height: 1200,
-    alt: "FocusLens \"Red Flags\" study post with a tired student at a desk of books",
+    cover: "/assets/projects/focuslens-opening.webp",
+    width: 1920,
+    height: 1080,
+    focus: "100% 50%",
+    alt: "FocusLens opening slide: a purple star mascot hugged by a lime ring",
     href: "https://focuslens-frontend.vercel.app/",
   },
   {

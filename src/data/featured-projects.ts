@@ -9,6 +9,8 @@ export type FeaturedProject = {
   height: number;
   alt: string;
   href: string;
+  /** CSS object-position for the portrait card crop on /work (default centre). */
+  focus?: string;
 };
 
 export const featuredProjects: FeaturedProject[] = [
