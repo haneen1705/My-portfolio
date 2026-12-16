@@ -5,14 +5,39 @@ import { getProjects } from "@/lib/projects";
 import { site } from "@/data/site";
 import { workProjects } from "@/data/work-projects";
 import { WorkCluster } from "@/components/work-cluster";
+import { MobileMenu } from "@/components/mobile-menu";
+import { ResumeLink } from "@/components/resume-link";
 export default async function WorkPage() {
   const projects = await getProjects();
   return (
     <>
-      <main id="main" className="inner-page">
-        <Link className="back-link" href="/">
-          ← Home
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      {/* Same header as the home and about pages. */}
+      <header className="header">
+        <Link className="role" href="/">
+          Product Designer
         </Link>
+        <Link className="logo" href="/" aria-label="Haneen home">
+          <img
+            src="/assets/609d0.svg"
+            width="132"
+            height="78"
+            alt="HM, with a black cat"
+          />
+        </Link>
+        <nav aria-label="Main navigation">
+          <Link href="/about">About</Link>
+          <a href="#main" aria-current="page">
+            Work
+          </a>
+          <a href="#contact">Contact</a>
+          <ResumeLink />
+        </nav>
+        <MobileMenu home="/" />
+      </header>
+      <main id="main" className="inner-page work-page">
         <p className="section-label">[/work]</p>
         <h1>
           A little chaos.
