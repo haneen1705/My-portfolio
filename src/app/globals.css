@@ -363,6 +363,22 @@ span {
 .hero-media img {
   object-fit: cover;
 }
+/* Desktop/tablet: zoom the photo from its top edge so Haneen's head sits
+   below the "View my work" button instead of behind it (her ask). */
+@media (min-width: 701px) {
+  .hero-media img {
+    object-position: 50% 0;
+    transform: scale(1.3);
+    transform-origin: 50% 0;
+  }
+}
+/* Smaller laptops/tablets: the heading takes more of the height, so zoom a
+   little more to keep the same clear gap under the button. */
+@media (min-width: 701px) and (max-width: 1200px) {
+  .hero-media img {
+    transform: scale(1.45);
+  }
+}
 .hero-shade {
   position: absolute;
   inset: 0 2.57% 3.34%;
@@ -380,7 +396,7 @@ span {
   z-index: -1;
   pointer-events: none;
 }
-.hero h1 {
+.hero-head {
   position: absolute;
   /* Stay below the fixed header scrim so the scrim never dims the heading. */
   top: max(23.33%, var(--header-scrim));
@@ -392,6 +408,23 @@ span {
     64px/1.2 var(--font-display),
     sans-serif;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+}
+.hero-head h1 {
+  font: inherit;
+}
+/* "View my work": the shared skeuomorphic .button, set in the body font so
+   it doesn't inherit the display face from the heading wrapper. */
+.hero-cta {
+  font-family: var(--font-body), Arial, sans-serif;
+  line-height: 1.2;
+  color: var(--text);
+}
+.hero-cta-arrow {
+  color: var(--accent);
 }
 .hero h1 span,
 .identity span,
@@ -599,6 +632,7 @@ footer h2 span {
   box-shadow:
     0 3px 5px #0006,
     inset 0 1px #ffffff4d;
+  color: var(--text);
   font-size: 18px;
   letter-spacing: -0.9px;
   transition:
@@ -842,7 +876,7 @@ html[data-motion="off"] {
   scroll-behavior: auto;
 }
 @media (min-width: 1600px) {
-  .hero h1 {
+  .hero-head {
     font-size: 76px;
   }
   .identity h3 {
@@ -863,7 +897,7 @@ html[data-motion="off"] {
     font-size: 20px;
     gap: 28px;
   }
-  .hero h1 {
+  .hero-head {
     top: max(18%, var(--header-scrim));
     font-size: 56px;
   }
@@ -963,11 +997,16 @@ html[data-motion="off"] {
   .hero-media img {
     object-position: 50% center;
   }
-  .hero h1 {
+  .hero-head {
     top: max(clamp(100px, 17%, 122px), calc(var(--header-scrim) + 12px));
     font-size: clamp(30px, 7.8vw, 48px);
     line-height: 1.12;
-    width: 95%;
+    width: 95%;    gap: 24px;
+  }
+  .hero-cta {
+    min-height: 50px;
+    padding: 10px 20px;
+    font-size: 16px;
   }
   .hero-bottom {
     top: auto;
@@ -1147,7 +1186,7 @@ main {
   .identity p {
     font-size: 2.222vw;
   }
-  .hero h1 {
+  .hero-head {
     font-size: 4.444vw;
   }
   .about h2 .section-label {
@@ -1943,29 +1982,18 @@ body.on-lime .header :focus-visible {
   gap: 14px;
   margin-top: 40px;
 }
+/* About CTAs use the shared skeuomorphic .button. The quiet one keeps the
+   secondary outline, drawn in the page's dark tone so it reads on the lime. */
 .about-cta {
-  display: inline-flex;
-  align-items: center;
   gap: 10px;
-  min-height: 56px;
-  padding: 12px 26px;
-  border: 1.5px solid var(--background);
-  border-radius: 16px;
-  background: var(--background);
-  color: var(--accent);
-  font-size: 18px;
-  letter-spacing: -0.6px;
-  transition: transform 0.2s;
 }
-.about-cta:hover {
-  color: var(--accent);
-  transform: translateY(-3px);
-}
-.about-cta.ghost {
-  background: transparent;
+.about-cta.button-secondary {
+  border-color: #19191866;
   color: var(--background);
 }
-.about-cta.ghost:hover {
+.about-cta.button-secondary:hover {
+  border-color: var(--background);
+  background-color: #1919180f;
   color: var(--background);
 }
 .about-copy :focus-visible {
@@ -2156,22 +2184,37 @@ html[data-motion="off"] .about-now p {
   display: flex;
   gap: 12px;
 }
+/* Round arrow buttons (skills stack, testimonials): the shared skeuomorphic
+   .button look in a circle, with a lime arrow; "ghost" is the secondary
+   outline, matching .button-secondary. */
 .skill-btn {
   width: 48px;
   height: 48px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--accent);
+  border: 1px solid #1d262d;
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--background);
+  background: linear-gradient(#414344, #2b2d2e);
+  box-shadow:
+    0 3px 5px #0006,
+    inset 0 1px #ffffff4d;
+  color: var(--accent);
   font-size: 18px;
   transition: transform 0.2s;
 }
+.skill-btn:active {
+  transform: translateY(1px);
+  background: linear-gradient(#2b2d2e, #383a3b);
+  box-shadow: inset 0 2px 4px #0006, 0 1px 2px #0003;
+}
 .skill-btn.ghost {
-  border-color: #ffffff59;
+  border-color: #ffffff40;
   background: transparent;
+  box-shadow: none;
   color: var(--text);
+}
+.skill-btn.ghost:hover {
+  border-color: #ffffff80;
 }
 .skill-btn:hover {
   transform: translateY(-2px);
