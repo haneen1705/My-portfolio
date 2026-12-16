@@ -363,6 +363,22 @@ span {
 .hero-media img {
   object-fit: cover;
 }
+/* Desktop/tablet: zoom the photo from its top edge so Haneen's head sits
+   below the "View my work" button instead of behind it (her ask). */
+@media (min-width: 701px) {
+  .hero-media img {
+    object-position: 50% 0;
+    transform: scale(1.3);
+    transform-origin: 50% 0;
+  }
+}
+/* Smaller laptops/tablets: the heading takes more of the height, so zoom a
+   little more to keep the same clear gap under the button. */
+@media (min-width: 701px) and (max-width: 1200px) {
+  .hero-media img {
+    transform: scale(1.45);
+  }
+}
 .hero-shade {
   position: absolute;
   inset: 0 2.57% 3.34%;
