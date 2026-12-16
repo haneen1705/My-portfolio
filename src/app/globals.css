@@ -763,6 +763,11 @@ footer h2 {
   padding: 60px 7%;
   min-height: 100svh;
 }
+/* /work sits under the shared fixed header, so its content starts below
+   the header's scrim instead of behind it. */
+.inner-page.work-page {
+  padding-top: calc(var(--header-scrim) + 24px);
+}
 .back-link {
   display: inline-block;
   padding: 12px 0;
