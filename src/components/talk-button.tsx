@@ -34,8 +34,10 @@ export function TalkButton() {
   return (
     <a
       className="talk"
-      href={site.email ? `mailto:${site.email}` : "#contact"}
-      aria-label="Let’s talk about your project"
+      href={`https://wa.me/${site.whatsapp}`}
+      target="_blank"
+      rel="noreferrer"
+      aria-label="Let’s talk about your project on WhatsApp"
     >
       <svg
         className="talk-ring"
@@ -60,7 +62,7 @@ export function TalkButton() {
         ))}
       </svg>
       <span className="talk-center">
-        <img src="/assets/7bd96.svg" width="35" height="35" alt="" />
+        <img src="/assets/talk-whatsapp.svg" width="34" height="34" alt="" />
       </span>
     </a>
   );
