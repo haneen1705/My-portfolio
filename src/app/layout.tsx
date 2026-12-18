@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import { PawTrail } from "@/components/paw-trail";
 import {
   PixelLoader,
@@ -42,6 +43,7 @@ export default function RootLayout({
         <PixelLoader />
         {children}
         <PawTrail />
+        <Analytics />
       </body>
     </html>
   );
