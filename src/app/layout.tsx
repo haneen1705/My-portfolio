@@ -37,6 +37,11 @@ export default function RootLayout({
       lang="en"
       className={`${newake.variable} ${inter.variable}`}
       suppressHydrationWarning
+      // The CSS smooth scroll (globals.css) otherwise animates Next's
+      // scroll-to-top on page change and lands new pages at the footer.
+      // This attribute tells Next to switch smooth scrolling off while it
+      // changes pages; in-page links (#contact, Back to top) stay smooth.
+      data-scroll-behavior="smooth"
     >
       <body>
         <script dangerouslySetInnerHTML={{ __html: pixelLoaderBootScript }} />
