@@ -1,0 +1,990 @@
+/* The Yume case study (/work/yume): one thread, pulled out by scrolling.
+   Wide sizes are design pixels on a 1440 stage, scaled by --u and capped on
+   very large screens. Text never drops below a readable size. */
+.ym {
+  container-type: inline-size;
+  margin-top: 104px;
+}
+.ym-page {
+  --u: calc(min(100cqw, 1728px) / 1440);
+  --pad: calc((100cqw - 1240 * var(--u)) / 2);
+  --body: clamp(16px, calc(20 * var(--u)), 22px);
+  --burgundy: #470303;
+  --blush: #ffe8fb;
+  --surface: #fff3f8;
+  --cream: #fffbf7;
+  --ink: #2b1113;
+  --muted: #6f4f53;
+  --shade: #470303aa;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-manrope), Arial, sans-serif;
+  font-size: var(--body);
+  line-height: 1.6;
+}
+
+/* Sections paint first, then the thread, then their content. */
+.ym section {
+  position: relative;
+  padding-inline: var(--pad);
+}
+.ym section > * {
+  position: relative;
+  z-index: 2;
+}
+.ym-thread,
+.ym-ball {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.ym-thread.is-front {
+  z-index: 3;
+}
+.ym-ball {
+  display: none;
+}
+.ym-ball svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ym-yarn {
+  stroke: var(--yarn);
+}
+.ym-dye {
+  fill: var(--yarn);
+}
+.ym-yarn,
+.ym-dye {
+  transition:
+    stroke 0.4s,
+    fill 0.4s;
+}
+
+/* Type */
+.ym h1,
+.ym h2,
+.ym h3 {
+  font-family: var(--font-bentham), Georgia, serif;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--burgundy);
+}
+.ym h1 {
+  font-size: calc(82 * var(--u));
+}
+.ym h2 {
+  font-size: calc(66 * var(--u));
+}
+.ym h3 {
+  font-size: max(24px, calc(30 * var(--u)));
+  line-height: 1.15;
+}
+.ym p {
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.ym-copy h2 + p {
+  margin-top: calc(26 * var(--u));
+}
+.ym .ym-dark h2 {
+  color: var(--blush);
+}
+.ym .ym-dark p {
+  color: #f6dde6;
+}
+.ym ul,
+.ym ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ym a:focus-visible,
+.ym button:focus-visible {
+  outline: 3px solid #c80022;
+  outline-offset: 6px;
+}
+.ym .ym-dark a:focus-visible {
+  outline-color: var(--blush);
+}
+
+/* Photos */
+.ym-shot {
+  margin: 0;
+}
+.ym-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+  box-shadow: 0 26px 50px -26px var(--shade);
+  transform: rotate(var(--tilt, 0deg));
+}
+.ym-shot figcaption {
+  margin-top: 14px;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+.ym-home,
+.ym-product {
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 40px 80px -40px var(--shade);
+}
+.ym-home img,
+.ym-product img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.ym-phone {
+  overflow: hidden;
+  border: 7px solid #1b0a0b;
+  border-radius: 34px;
+  background: var(--cream);
+  box-shadow: 0 30px 60px -26px #470303cc;
+}
+.ym-phone img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Yarn buttons */
+.ym-label {
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+.ym .ym-label {
+  color: var(--burgundy);
+}
+.ym-yarns {
+  display: flex;
+  gap: 26px;
+}
+.ym-yarns button {
+  display: grid;
+  justify-items: center;
+  gap: 11px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.ym-yarns i {
+  width: max(46px, calc(56 * var(--u)));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-linear-gradient(38deg, #ffffff55 0 3px, #fff0 3px 9px)
+    var(--dye);
+  box-shadow:
+    0 0 0 4px var(--surface),
+    0 0 0 5px #d9b9c9;
+  transition: box-shadow 0.2s;
+}
+.ym-yarns button:hover i {
+  box-shadow:
+    0 0 0 4px var(--surface),
+    0 0 0 7px #d9b9c9;
+}
+.ym-yarns [aria-pressed="true"] i {
+  box-shadow:
+    0 0 0 4px var(--surface),
+    0 0 0 7px var(--burgundy);
+}
+
+/* 1. The loose end */
+.ym-hero {
+  display: grid;
+  grid-template-columns: calc(640 * var(--u)) minmax(0, calc(460 * var(--u)));
+  justify-content: space-between;
+  row-gap: calc(80 * var(--u));
+  padding-block: calc(76 * var(--u)) calc(150 * var(--u));
+}
+.ym-logo {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: auto;
+}
+.ym-intro {
+  display: grid;
+  align-content: start;
+  gap: calc(52 * var(--u));
+}
+.ym .ym-intro > p {
+  color: var(--ink);
+}
+.ym section .ym-cat {
+  position: absolute;
+  right: calc(var(--pad) - 40 * var(--u));
+  bottom: calc(10 * var(--u));
+  width: calc(230 * var(--u));
+  height: auto;
+}
+
+/* 2. Youmna */
+.ym-first {
+  display: grid;
+  grid-template-columns: calc(540 * var(--u)) calc(500 * var(--u));
+  justify-content: space-between;
+  align-items: center;
+  padding-block: calc(80 * var(--u));
+  background: var(--burgundy);
+}
+.ym-maker {
+  position: relative;
+}
+.ym-maker .ym-shot div {
+  height: calc(640 * var(--u));
+}
+.ym-maker .ym-shot img {
+  border-radius: 20px;
+  object-position: 50% 78%;
+}
+.ym-maker > img {
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+  width: calc(120 * var(--u));
+  height: auto;
+}
+
+/* 3. The knots */
+.ym-knots {
+  display: grid;
+  grid-template-columns: calc(500 * var(--u)) calc(650 * var(--u));
+  justify-content: space-between;
+  align-items: center;
+  padding-block: calc(80 * var(--u)) calc(120 * var(--u));
+}
+.ym-tangle {
+  position: relative;
+  height: calc(560 * var(--u));
+}
+.ym-knots .ym-tangle {
+  z-index: 4;
+}
+.ym-tangle li {
+  position: absolute;
+  padding: 0.75em 1.1em;
+  border-radius: 1.3em 1.3em 1.3em 5px;
+  background: #fff;
+  box-shadow: 0 14px 34px -14px #47030366;
+  font-size: clamp(14px, calc(20 * var(--u)), 22px);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.ym-tangle li:nth-child(even) {
+  border-radius: 1.3em 1.3em 5px;
+}
+.ym-tangle li:nth-child(1) {
+  top: 12%;
+  left: 0;
+}
+.ym-tangle li:nth-child(2) {
+  top: 0;
+  right: 0;
+}
+.ym-tangle li:nth-child(3) {
+  top: 83%;
+  left: 2%;
+}
+.ym-tangle li:nth-child(4) {
+  top: 76%;
+  right: 4%;
+}
+
+/* 4. Choosing together */
+.ym-choose {
+  display: grid;
+  grid-template-columns: calc(470 * var(--u)) calc(700 * var(--u));
+  justify-content: space-between;
+  align-items: center;
+  row-gap: calc(100 * var(--u));
+  padding-top: calc(80 * var(--u));
+  background: var(--cream);
+}
+.ym-pair {
+  display: grid;
+  grid-template-columns: calc(320 * var(--u)) calc(350 * var(--u));
+  justify-content: space-between;
+  align-items: center;
+}
+.ym-pair .ym-shot {
+  --tilt: -2deg;
+}
+.ym-pair .ym-shot + .ym-shot {
+  --tilt: 2deg;
+}
+.ym-pair .ym-shot div {
+  height: calc(410 * var(--u));
+}
+.ym-pair .ym-shot + .ym-shot div {
+  height: calc(460 * var(--u));
+}
+.ym-fonts p:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 1em;
+  margin-bottom: 10px;
+  font-size: max(30px, calc(42 * var(--u)));
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--burgundy);
+}
+.ym-fonts span {
+  font-family: var(--font-bentham), Georgia, serif;
+  font-size: 1.18em;
+  letter-spacing: -0.01em;
+}
+.ym-fonts b {
+  font-weight: 600;
+}
+.ym-palette {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(30 * var(--u));
+  color: var(--muted);
+  font-size: 0.85em;
+}
+.ym-palette svg {
+  display: block;
+  width: 100%;
+  height: calc(140 * var(--u));
+  margin-bottom: 12px;
+  border-radius: 14px;
+  box-shadow: 0 14px 30px -18px #47030388;
+}
+.ym-palette strong {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ym-loops {
+  grid-column: 1 / -1;
+  height: calc(150 * var(--u));
+  margin-top: calc(-50 * var(--u));
+}
+
+/* 5. Draft to design */
+.ym-draft {
+  display: grid;
+  grid-template-columns: calc(400 * var(--u)) calc(760 * var(--u));
+  justify-content: space-between;
+  align-items: start;
+  padding-block: calc(90 * var(--u)) calc(210 * var(--u));
+  background: var(--blush);
+}
+.ym-draft h2 {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: calc(600 * var(--u));
+}
+.ym .ym-draft > p {
+  grid-column: 2;
+  grid-row: 1;
+  width: calc(560 * var(--u));
+  margin: 0 0 calc(90 * var(--u)) auto;
+  color: var(--ink);
+}
+.ym-make {
+  --tilt: -2deg;
+  grid-row: 2;
+  margin-top: calc(30 * var(--u));
+  width: calc(380 * var(--u));
+}
+.ym-make div {
+  height: calc(300 * var(--u));
+}
+.ym-make img {
+  object-position: 50% 40%;
+}
+.ym-home {
+  grid-column: 2;
+  grid-row: 2;
+  height: calc(500 * var(--u));
+}
+.ym section .ym-phone {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--pad) + 390 * var(--u));
+  bottom: calc(90 * var(--u));
+  width: calc(206 * var(--u));
+  height: calc(424 * var(--u));
+}
+
+/* 6. Made to order */
+.ym-size {
+  display: grid;
+  grid-template-columns: calc(740 * var(--u));
+  justify-content: end;
+  gap: calc(70 * var(--u));
+  padding-top: calc(90 * var(--u));
+}
+.ym-order {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+.ym-order .ym-copy {
+  width: calc(440 * var(--u));
+}
+.ym-order .ym-yarns {
+  margin-top: calc(14 * var(--u));
+}
+.ym-order h2 {
+  font-size: calc(60 * var(--u));
+}
+.ym section .ym-figure {
+  position: absolute;
+  left: calc(var(--pad) - 60 * var(--u));
+  bottom: 0;
+  width: auto;
+  height: min(calc(783 * var(--u)), 96%);
+}
+.ym-product {
+  height: calc(440 * var(--u));
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -10px 60px -30px var(--shade);
+}
+
+/* 7. Building it */
+.ym-built {
+  display: grid;
+  grid-template-columns: calc(640 * var(--u)) calc(460 * var(--u));
+  justify-content: space-between;
+  align-items: center;
+  row-gap: calc(140 * var(--u));
+  padding-block: calc(90 * var(--u)) calc(110 * var(--u));
+  background: var(--cream);
+}
+.ym-lap {
+  --tilt: 2deg;
+}
+.ym-lap div {
+  height: calc(400 * var(--u));
+}
+.ym-lap img {
+  object-position: 50% 60%;
+}
+.ym-built ol {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Keeps every column at the design's 320 pitch, under its knot. */
+  column-gap: calc(50 * var(--u));
+  margin-right: calc(10 * var(--u));
+  padding-top: calc(45 * var(--u));
+}
+.ym-built li p {
+  margin-top: 8px;
+  font-size: clamp(15px, calc(17.5 * var(--u)), 20px);
+  line-height: 1.5;
+}
+
+/* 8. Checkout */
+.ym-check {
+  display: grid;
+  grid-template-columns: calc(600 * var(--u)) calc(480 * var(--u));
+  justify-content: space-between;
+  align-items: start;
+  padding-top: calc(90 * var(--u));
+  background: #4a0000;
+}
+.ym-seat {
+  grid-column: 1 / -1;
+  /* The photo spans the window, so its height follows the window too. */
+  height: 54.86cqw;
+  margin: calc(100 * var(--u)) calc(-1 * var(--pad)) 0;
+}
+.ym-seat img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 70%;
+  -webkit-mask-image: linear-gradient(transparent, #000 14%);
+  mask-image: linear-gradient(transparent, #000 14%);
+}
+
+/* 9. The cat, and the washing line */
+.ym-touch {
+  display: grid;
+  grid-template-columns: calc(600 * var(--u)) calc(500 * var(--u));
+  justify-content: space-between;
+  align-items: center;
+  padding-block: calc(80 * var(--u)) calc(90 * var(--u));
+}
+.ym-wave {
+  --tilt: 2deg;
+}
+.ym-wave div {
+  height: calc(420 * var(--u));
+}
+.ym-wave img {
+  object-position: 50% 40%;
+}
+.ym-line {
+  --sag: calc(78 * var(--u));
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  height: calc(400 * var(--u));
+  margin: calc(130 * var(--u)) calc(-20 * var(--u)) 0;
+}
+.ym-touch .ym-line {
+  z-index: 4;
+}
+/* --x is how far a photo hangs from the middle of the line (0 to 1). */
+.ym-line li {
+  position: relative;
+  width: calc(190 * var(--u));
+  height: calc(250 * var(--u));
+  margin-top: calc(var(--sag) * (1 - var(--x) * var(--x)));
+  transform: rotate(var(--tilt));
+  transform-origin: 50% 0;
+}
+.ym-line li:nth-child(odd) {
+  height: calc(270 * var(--u));
+}
+.ym-line li:nth-child(1) {
+  --x: 0.76;
+  --tilt: -3deg;
+}
+.ym-line li:nth-child(2) {
+  --x: 0.46;
+  --tilt: 2deg;
+}
+.ym-line li:nth-child(3) {
+  --x: 0.15;
+  --tilt: -1.5deg;
+}
+.ym-line li:nth-child(4) {
+  --x: 0.15;
+  --tilt: 2.5deg;
+}
+.ym-line li:nth-child(5) {
+  --x: 0.46;
+  --tilt: -2deg;
+}
+.ym-line li:nth-child(6) {
+  --x: 0.76;
+  --tilt: 3deg;
+}
+.ym-line img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 18px 34px -18px var(--shade);
+}
+.ym-line li:before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -16px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 38px;
+  border-radius: 4px;
+  background: #e9c9a4;
+  box-shadow:
+    inset 0 -16px 0 -12px #8a5a32,
+    0 2px 4px #0003;
+}
+
+/* 10. The end of the thread */
+.ym-end {
+  display: grid;
+  grid-template-columns: calc(370 * var(--u)) calc(310 * var(--u));
+  column-gap: calc(30 * var(--u));
+  align-items: start;
+  align-content: start;
+  min-height: calc(900 * var(--u));
+  padding-block: calc(170 * var(--u)) calc(70 * var(--u));
+  background: var(--burgundy);
+}
+.ym-selfie {
+  --tilt: -3deg;
+  margin-top: calc(30 * var(--u));
+}
+.ym-selfie div {
+  height: calc(400 * var(--u));
+}
+.ym-selfie img {
+  object-position: 50% 45%;
+}
+.ym section .ym-tag {
+  --fade: linear-gradient(90deg, transparent, #000 14%, #000 88%, transparent),
+    linear-gradient(transparent, #000 12%, #000 86%, transparent);
+  position: absolute;
+  z-index: 0;
+  left: calc(var(--pad) + 590 * var(--u));
+  top: calc(230 * var(--u));
+  width: calc(960 * var(--u));
+  -webkit-mask-image: var(--fade);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade);
+  mask-composite: intersect;
+}
+.ym-tag img {
+  width: 100%;
+  height: auto;
+}
+.ym-links {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  margin-top: calc(30 * var(--u));
+}
+.ym-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 24px;
+  border: 1.5px solid #ffe8fb88;
+  border-radius: 12px;
+  color: var(--blush);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  transition:
+    transform 0.2s,
+    background-color 0.2s;
+}
+.ym-button.is-solid {
+  border-color: var(--blush);
+  background: var(--blush);
+  color: var(--burgundy);
+}
+.ym-button:hover {
+  transform: translateY(-3px);
+  background: #ffe8fb1a;
+  color: var(--blush);
+}
+.ym-button.is-solid:hover {
+  background: #fff;
+  color: var(--burgundy);
+}
+.ym-behance {
+  padding: 10px 0;
+  color: var(--blush);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.ym-behance:hover {
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  .ym {
+    margin-top: 64px;
+  }
+  .ym-page {
+    --u: 1px;
+    --pad: max(20px, calc((100cqw - 620px) / 2));
+    --body: 17px;
+  }
+  .ym h1 {
+    font-size: clamp(38px, 10.8cqw, 60px);
+  }
+  .ym h2,
+  .ym-order h2 {
+    font-size: clamp(36px, 10.2cqw, 52px);
+  }
+  .ym h3 {
+    font-size: 25px;
+  }
+  .ym-copy h2 + p {
+    margin-top: 14px;
+    max-width: 34em;
+  }
+  .ym-hero,
+  .ym-first,
+  .ym-knots,
+  .ym-choose,
+  .ym-draft,
+  .ym-size,
+  .ym-built,
+  .ym-check {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ym-label {
+    margin-bottom: 14px;
+  }
+  .ym-yarns i {
+    width: 48px;
+  }
+
+  .ym-hero {
+    row-gap: 24px;
+    padding-block: 40px 126px;
+  }
+  .ym h1 {
+    max-width: 8.2em;
+    margin-top: 26px;
+  }
+  .ym-intro {
+    gap: 40px;
+    padding-right: 24px;
+  }
+  .ym section .ym-cat {
+    right: calc(var(--pad) + 26px);
+    bottom: 26px;
+    width: 150px;
+  }
+
+  .ym-first {
+    gap: 58px;
+    padding-block: 60px 50px;
+  }
+  .ym-maker .ym-shot div {
+    height: clamp(380px, 104cqw, 640px);
+  }
+  .ym-maker > img {
+    display: none;
+  }
+
+  .ym-knots {
+    gap: 56px;
+    padding-block: 56px 40px;
+  }
+  .ym-tangle {
+    height: 380px;
+  }
+  .ym-tangle li {
+    font-size: 16px;
+  }
+  .ym-tangle li:nth-child(1) {
+    top: 0;
+  }
+  .ym-tangle li:nth-child(2) {
+    top: 60px;
+    right: 6px;
+  }
+  .ym-tangle li:nth-child(3) {
+    top: 290px;
+    left: 0;
+  }
+  .ym-tangle li:nth-child(4) {
+    top: 324px;
+    right: 14px;
+  }
+
+  .ym-choose {
+    row-gap: 34px;
+    padding-top: 56px;
+  }
+  .ym-pair {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .ym-pair .ym-shot div,
+  .ym-pair .ym-shot + .ym-shot div {
+    height: auto;
+    aspect-ratio: 3 / 4;
+  }
+  .ym-fonts p:first-child {
+    font-size: 31px;
+  }
+  .ym-palette {
+    gap: 12px;
+  }
+  .ym-palette svg {
+    height: 120px;
+  }
+  .ym-loops {
+    height: 110px;
+    margin-top: -14px;
+  }
+
+  .ym-draft {
+    padding-block: 56px 70px;
+  }
+  .ym-draft h2,
+  .ym-make,
+  .ym-draft .ym-phone {
+    grid-area: auto;
+    width: auto;
+  }
+  .ym .ym-draft > p {
+    grid-area: auto;
+    width: auto;
+    margin: 14px 0 0;
+  }
+  .ym-make {
+    --tilt: -1deg;
+    margin-top: 34px;
+  }
+  .ym-make div {
+    height: auto;
+    aspect-ratio: 7 / 5;
+  }
+  .ym-home {
+    display: none;
+  }
+  .ym section .ym-phone {
+    position: relative;
+    inset: auto;
+    width: 244px;
+    height: 464px;
+    margin: 36px auto 0;
+  }
+
+  .ym-size {
+    gap: 50px;
+    padding-top: 56px;
+  }
+  .ym-order {
+    display: grid;
+    gap: 26px;
+  }
+  .ym-order .ym-copy {
+    width: auto;
+  }
+  .ym section .ym-figure {
+    position: relative;
+    left: auto;
+    width: min(100%, 400px);
+    height: auto;
+    margin-inline: auto;
+  }
+  .ym-product {
+    display: none;
+  }
+
+  .ym-built {
+    row-gap: 24px;
+    padding-block: 56px 50px;
+  }
+  .ym-lap {
+    --tilt: 1deg;
+  }
+  .ym-lap div {
+    height: auto;
+    aspect-ratio: 3 / 2;
+  }
+  .ym-lap img {
+    object-position: 50% 55%;
+  }
+  .ym-built ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    margin: 0;
+    padding: 12px 0 0 46px;
+  }
+  .ym-built li p {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+
+  .ym-check {
+    padding-top: 56px;
+  }
+  .ym .ym-check > p {
+    margin-top: 14px;
+  }
+  .ym-seat {
+    height: clamp(420px, 100cqw, 720px);
+    margin-top: 10px;
+  }
+  .ym-seat img {
+    object-position: 4% 50%;
+  }
+
+  .ym-touch {
+    grid-template-columns: minmax(0, 1fr) 42%;
+    gap: 18px;
+    align-items: start;
+    padding-block: 54px 34px;
+  }
+  .ym-touch h2 {
+    font-size: clamp(32px, 9cqw, 48px);
+  }
+  .ym-wave div {
+    height: auto;
+    aspect-ratio: 3 / 4;
+  }
+  .ym-wave img {
+    object-position: 46% 40%;
+  }
+  .ym-line {
+    --sag: 24px;
+    height: auto;
+    gap: 15px;
+    margin: 46px 0 0;
+    padding-bottom: 60px;
+  }
+  .ym .ym-wide {
+    display: none;
+  }
+  .ym-line li,
+  .ym-line li:nth-child(odd) {
+    flex: 1;
+    width: auto;
+    height: auto;
+    aspect-ratio: 2 / 3;
+  }
+  .ym-line li:nth-child(2) {
+    --x: 0.6;
+    --tilt: -3deg;
+  }
+  .ym-line li:nth-child(3) {
+    --x: 0;
+    --tilt: 2deg;
+  }
+  .ym-line li:nth-child(5) {
+    --x: 0.6;
+    --tilt: 3deg;
+  }
+
+  .ym-end {
+    grid-template-columns: minmax(0, 1fr) 42%;
+    column-gap: 18px;
+    row-gap: 40px;
+    min-height: 0;
+    padding-block: 60px 64px;
+  }
+  .ym-end h2 {
+    font-size: clamp(34px, 9.8cqw, 50px);
+  }
+  .ym-selfie {
+    --tilt: 3deg;
+    margin-top: 10px;
+  }
+  .ym-selfie div {
+    height: auto;
+    aspect-ratio: 5 / 7;
+  }
+  .ym section .ym-tag {
+    display: none;
+  }
+  .ym-links {
+    justify-items: stretch;
+    margin-top: 0;
+    text-align: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ym * {
+    transition: none;
+  }
+}

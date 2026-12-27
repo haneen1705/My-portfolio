@@ -22,19 +22,6 @@
   display: none;
 }
 
-/* The shared header, set in a slim solid bar so it never covers the road. */
-.dk-header.header {
-  top: 13px;
-}
-.dk-header.header:before {
-  height: 104px;
-  background: var(--background);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
 .dk-pin {
   position: relative;
   background: var(--ink);
@@ -654,12 +641,6 @@
   }
   .dk .dk-copy.dk-narrow {
     display: flex;
-  }
-  .dk-header.header {
-    top: 7px;
-  }
-  .dk-header.header:before {
-    height: 64px;
   }
   .dk-pin {
     --pad: 46px;

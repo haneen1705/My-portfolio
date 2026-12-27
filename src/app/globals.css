@@ -340,6 +340,27 @@ span {
   font-size: 24px;
   letter-spacing: -1.68px;
 }
+/* Case studies: the same header in a slim solid bar, so it never covers the
+   page's own colours. */
+.header-bar.header {
+  top: 13px;
+}
+.header-bar.header:before {
+  height: 104px;
+  background: var(--background);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+@media (max-width: 900px) {
+  .header-bar.header {
+    top: 7px;
+  }
+  .header-bar.header:before {
+    height: 64px;
+  }
+}
 /* Links and gaps shrink with the window, full size from 1440px up, so they
    always clear the centred logo. */
 @media (min-width: 901px) {
