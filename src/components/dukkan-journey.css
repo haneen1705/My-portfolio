@@ -377,7 +377,14 @@
       calc((max(100svh, 560px) - var(--bar) - var(--road)) / 732),
       calc(100vw / 1440)
     );
-    height: calc(17580 * var(--u) - 100vw + max(100svh, 560px));
+    /* Open road between stops. Short windows shrink the stops, so they get
+       more of it: the next stop stays out of the one you are looking at. */
+    --gap: min(
+      calc(120 * var(--u) + (100vw - 1440 * var(--u)) * 0.6),
+      calc(560 * var(--u))
+    );
+    --len: calc(17580 * var(--u) + 11 * var(--gap));
+    height: calc(var(--len) - 100vw + max(100svh, 560px));
   }
   .dk-pin {
     position: sticky;
@@ -386,28 +393,28 @@
     overflow: clip;
   }
   .dk-strip {
-    width: calc(17580 * var(--u));
+    width: var(--len);
+    gap: var(--gap);
     will-change: transform;
+    /* Each colour blends across the open road between two stops. */
     background: linear-gradient(
       to left,
-      #ffd9b0 0%,
-      #ffd9b0 7.45%,
-      #fff1df 8.93%,
-      #fff1df 30.55%,
-      #fbd9b2 32.03%,
-      #fbd9b2 38.28%,
-      #ece6df 39.76%,
-      #ece6df 45.68%,
-      #fbd9b2 47.16%,
-      #fbd9b2 55.46%,
-      #f6a75c 56.94%,
-      #f6a75c 65.36%,
-      #e17420 66.84%,
-      #e17420 74.69%,
-      #a60d0d 76.17%,
-      #a60d0d 91.07%,
-      #2a0f08 92.55%,
-      #2a0f08 100%
+      #ffd9b0 calc(1310 * var(--u) + 0.25 * var(--gap)),
+      #fff1df calc(1570 * var(--u) + 0.75 * var(--gap)),
+      #fff1df calc(5370 * var(--u) + 3.25 * var(--gap)),
+      #fbd9b2 calc(5630 * var(--u) + 3.75 * var(--gap)),
+      #fbd9b2 calc(6730 * var(--u) + 4.25 * var(--gap)),
+      #ece6df calc(6990 * var(--u) + 4.75 * var(--gap)),
+      #ece6df calc(8030 * var(--u) + 5.25 * var(--gap)),
+      #fbd9b2 calc(8290 * var(--u) + 5.75 * var(--gap)),
+      #fbd9b2 calc(9750 * var(--u) + 6.25 * var(--gap)),
+      #f6a75c calc(10010 * var(--u) + 6.75 * var(--gap)),
+      #f6a75c calc(11490 * var(--u) + 7.25 * var(--gap)),
+      #e17420 calc(11750 * var(--u) + 7.75 * var(--gap)),
+      #e17420 calc(13130 * var(--u) + 8.25 * var(--gap)),
+      #a60d0d calc(13390 * var(--u) + 8.75 * var(--gap)),
+      #a60d0d calc(16010 * var(--u) + 10.25 * var(--gap)),
+      #2a0f08 calc(16270 * var(--u) + 10.75 * var(--gap))
     );
   }
   .dk-town {
@@ -444,6 +451,9 @@
     max-width: 30ch;
     font-size: max(15px, calc(22 * var(--u)));
   }
+  .dk-dawn .dk-copy p {
+    max-width: 27ch;
+  }
   .dk-hint {
     margin-top: calc(12 * var(--u));
   }
@@ -451,10 +461,10 @@
     overflow: clip;
   }
   .dk-sun {
-    right: calc(210 * var(--u));
+    right: calc(180 * var(--u));
     bottom: calc(-190 * var(--u));
-    width: calc(760 * var(--u));
-    height: calc(760 * var(--u));
+    width: calc(700 * var(--u));
+    height: calc(700 * var(--u));
   }
   .dk-hand {
     right: 0;
