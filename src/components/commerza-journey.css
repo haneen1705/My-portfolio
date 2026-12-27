@@ -1,0 +1,607 @@
+/* The Commerza case study (/work/commerza): pinned titles on the left, tiles
+   that open on scroll on the right. */
+.cz {
+  --orange: #ff4d00;
+  --peach: #ffd9c7;
+  --ink: #0d0d0d;
+  --pad: clamp(20px, 5vw, 96px);
+  --gap: clamp(16px, 2vw, 32px);
+  --top: 104px;
+  padding: calc(var(--top) + 16px) var(--pad) 0;
+  font-family: var(--font-jakarta), Arial, sans-serif;
+  font-size: clamp(17px, 1.4vw, 27px);
+  line-height: 1.55;
+  color: #fff;
+}
+.cz h1,
+.cz h2,
+.cz h3 {
+  margin: 0;
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.cz p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.cz ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cz img {
+  display: block;
+}
+.cz a:focus-visible,
+.cz button:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 4px;
+}
+
+/* Opening tile */
+.cz-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: clamp(460px, calc(100svh - var(--top) - 40px), 1000px);
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--orange);
+  color: var(--ink);
+}
+.cz-hero-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(14px, 1.6vw, 26px);
+  width: 45%;
+  padding: 0 0 clamp(28px, 3.6vw, 64px) clamp(24px, 3.6vw, 64px);
+}
+.cz-mark {
+  width: clamp(56px, 6vw, 104px);
+  aspect-ratio: 400 / 322;
+  background: currentColor;
+  -webkit-mask: url(/assets/commerza/mark.webp) center / contain no-repeat;
+  mask: url(/assets/commerza/mark.webp) center / contain no-repeat;
+}
+.cz h1 {
+  font-size: clamp(52px, 7.2vw, 170px);
+}
+.cz-hero-copy p {
+  max-width: 27em;
+  font-weight: 500;
+}
+.cz-hero-tablet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  max-width: 53%;
+  height: 94%;
+  object-fit: contain;
+  object-position: 100% 100%;
+}
+
+/* Chapters */
+.cz-chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(28px, 4vw, 72px);
+  align-items: start;
+  padding-top: clamp(110px, 12vw, 200px);
+  scroll-margin-top: 0;
+}
+.cz-copy {
+  position: sticky;
+  top: calc(var(--top) + 24px);
+  display: grid;
+  gap: clamp(14px, 1.7vw, 28px);
+}
+.cz h2 {
+  max-width: 8.4em;
+  font-size: clamp(44px, min(6.2vw, 13svh), 120px);
+  text-wrap: balance;
+}
+.cz-copy p {
+  max-width: 25em;
+  color: #d0d0cf;
+}
+.cz-tiles {
+  display: grid;
+  gap: var(--gap);
+}
+.cz-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  color: var(--ink);
+}
+.cz-tile > img {
+  width: 100%;
+  height: auto;
+}
+.is-orange {
+  background: var(--orange);
+}
+.is-peach {
+  background: var(--peach);
+}
+.is-white {
+  background: #fff;
+}
+.is-screen {
+  padding: 8% 7%;
+}
+.is-right {
+  padding: 9% 0 9% 12%;
+}
+.is-left {
+  padding: 9% 12% 9% 0;
+}
+.is-hands {
+  padding: 9% 5% 0;
+}
+.is-tall > img {
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 50% 36%;
+}
+.cz-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+}
+.cz-pair .cz-tile > img {
+  height: 100%;
+  object-fit: cover;
+}
+.is-phone {
+  padding-top: 12%;
+}
+.cz-pair .is-phone > img {
+  object-fit: contain;
+  object-position: 0 100%;
+}
+.is-cards > img {
+  padding: 4% 12%;
+}
+
+/* What store owners said */
+.cz-findings,
+.cz-orders {
+  padding: clamp(24px, 3vw, 48px);
+  background: #fff;
+}
+.cz h3 {
+  margin-bottom: 1.1em;
+  font-size: clamp(24px, 2.1vw, 34px);
+  letter-spacing: -0.03em;
+}
+.cz-findings ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 40px);
+}
+.cz-findings strong {
+  display: block;
+  margin: 0.35em 0 0.15em;
+  font-size: clamp(38px, 3.6vw, 60px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.cz-findings p {
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.45;
+}
+.cz-dots {
+  display: block;
+  width: 100%;
+}
+
+/* The order list */
+.cz-orders {
+  container-type: inline-size;
+}
+.cz-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.cz-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #d9d9d9;
+  border-radius: 14px;
+  background: #fafafa;
+  color: #4a4a4a;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.cz-chips button:hover {
+  border-color: #8a8a8a;
+}
+.cz-chips button:not([data-status="All"]):before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--status);
+}
+.cz-chips [aria-pressed="true"] {
+  border-color: var(--orange);
+  background: #ffede5;
+  color: #b43600;
+}
+.cz [data-status="Delivered"] {
+  --status: #2e7d32;
+  --wash: #eafbea;
+}
+.cz [data-status="Shipped"] {
+  --status: #2f57c9;
+  --wash: #e6eefc;
+}
+.cz [data-status="Pending"] {
+  --status: #b43600;
+  --wash: #fff0e8;
+}
+.cz [data-status="Cancelled"] {
+  --status: #666;
+  --wash: #f1f1f2;
+}
+/* Room for all six rows, so filtering never moves the page. */
+.cz-orders ul {
+  min-height: calc(6 * 58px);
+}
+.cz-orders li {
+  display: grid;
+  grid-template-columns: 5.4em minmax(0, 1fr) 3.6em 4.8em 6.4em;
+  align-items: center;
+  gap: 12px;
+  height: 58px;
+  border-top: 1px solid #ececec;
+  font-size: 16px;
+  animation: cz-row 0.3s ease-out;
+}
+.cz-orders strong {
+  font-weight: 600;
+}
+.cz-order-id,
+.cz-order-date {
+  color: #666;
+  font-size: 15px;
+}
+.cz-order-total {
+  color: #b43600;
+  font-weight: 600;
+}
+.cz-orders em {
+  justify-self: end;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: var(--wash);
+  color: var(--status);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+}
+@container (max-width: 560px) {
+  .cz-orders ul {
+    min-height: calc(6 * 72px);
+  }
+  .cz-orders li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 2px 12px;
+    height: 72px;
+  }
+  .cz-order-id {
+    order: 3;
+  }
+  .cz-order-date {
+    display: none;
+  }
+  .cz-orders strong {
+    order: 1;
+  }
+  .cz-orders em {
+    order: 2;
+  }
+  .cz-order-total {
+    order: 4;
+    justify-self: end;
+    font-size: 15px;
+  }
+}
+@keyframes cz-row {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Type and colour */
+.cz-kit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+}
+.cz-type {
+  display: grid;
+  align-content: space-between;
+  gap: 24px;
+  padding: clamp(24px, 3vw, 48px);
+  font-weight: 600;
+}
+.cz-type span {
+  font-size: clamp(96px, 12vw, 210px);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+}
+.cz-kit ul {
+  display: grid;
+  grid-template-rows: 2fr 1fr 1fr;
+}
+.cz-kit li {
+  display: flex;
+  align-items: flex-end;
+  padding: 14px 20px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.cz-kit li:last-child {
+  border-top: 1px solid #ececec;
+  border-left: 1px solid #ececec;
+}
+
+/* The day as a chart, at the bottom of the pinned column */
+.cz-chart-pin {
+  position: sticky;
+  z-index: 3;
+  top: calc(100svh - 118px);
+  height: 0;
+}
+.cz-chart {
+  display: flex;
+  transition: opacity 0.2s;
+  width: max-content;
+  height: 90px;
+  margin-left: -16px;
+}
+/* Steps aside while a title or text scrolls past it. */
+.cz-chart.is-aside:not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
+}
+.cz-chart a {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 44px;
+  color: #fff;
+}
+.cz-chart i {
+  position: relative;
+  width: 10px;
+  height: var(--bar);
+  overflow: hidden;
+  border-radius: 5px;
+  background: #ffffff33;
+  transition: background-color 0.2s;
+}
+.cz-chart i:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  background: var(--orange);
+  transform: translateY(calc(100% - var(--done, 0) * 100%));
+}
+.cz-chart a:hover i,
+.cz-chart [aria-current] i {
+  background: #ffffff66;
+}
+.cz-chart span {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 8px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.cz-chart a:hover span,
+.cz-chart a:focus-visible span {
+  opacity: 1;
+}
+
+/* Closing */
+.cz-end {
+  display: grid;
+  justify-items: start;
+  gap: clamp(18px, 2vw, 32px);
+  padding-block: clamp(120px, 14vw, 230px) clamp(90px, 9vw, 150px);
+}
+.cz .cz-end h2 {
+  max-width: none;
+  font-size: clamp(52px, 10vw, 190px);
+}
+.cz-end p {
+  max-width: 25em;
+  color: #d0d0cf;
+  font-size: clamp(19px, 1.8vw, 28px);
+}
+.cz-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+/* Tiles open from a small window, driven by the scroll itself. Browsers
+   without scroll timelines simply show them open. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="off"]) .cz-tile {
+      animation: cz-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    html:not([data-motion="off"]) .cz-dots-on {
+      animation: cz-fill linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 34%;
+    }
+  }
+}
+@keyframes cz-open {
+  from {
+    clip-path: inset(38% 12% 0 round 24px);
+  }
+  to {
+    clip-path: inset(0 round 24px);
+  }
+}
+@keyframes cz-fill {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cz * {
+    animation: none;
+    transition: none;
+  }
+}
+html[data-motion="off"] .cz-orders li {
+  animation: none;
+}
+
+@media (max-width: 900px) {
+  .cz {
+    --top: 64px;
+    padding-top: calc(var(--top) + 12px);
+  }
+  .cz-hero {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    height: auto;
+    border-radius: 24px;
+  }
+  .cz-hero-copy {
+    width: auto;
+    padding: 28px 24px 0;
+  }
+  .cz h1 {
+    font-size: clamp(50px, 15.4vw, 104px);
+  }
+  .cz-hero-tablet {
+    position: static;
+    width: 112%;
+    max-width: none;
+    height: auto;
+    margin: 28px 0 0 -12%;
+  }
+
+  /* The title alone stays pinned, so the tiles keep the screen. */
+  .cz-chapter {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-top: 84px;
+  }
+  .cz-copy {
+    display: contents;
+  }
+  .cz-copy h2 {
+    position: sticky;
+    z-index: 2;
+    top: var(--top);
+    max-width: none;
+    margin-inline: calc(-1 * var(--pad));
+    padding: 14px var(--pad);
+    background: var(--background);
+    font-size: clamp(28px, 8.4vw, 60px);
+  }
+  .cz-copy p {
+    max-width: 32em;
+    padding-bottom: 28px;
+  }
+  .cz-findings ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .cz-findings li {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 20px;
+    align-items: center;
+  }
+  .cz-findings strong {
+    margin-top: 0;
+  }
+  /* A small read-out rather than seven tiny buttons. */
+  .cz-chart-pin {
+    top: calc(100svh - 68px);
+  }
+  .cz-chart {
+    align-items: stretch;
+    height: 52px;
+    margin: 0 auto;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: #0d0d0de0;
+    pointer-events: none;
+  }
+  .cz-chart a {
+    width: 16px;
+  }
+  .cz-chart i {
+    width: 7px;
+  }
+  /* Names stay for screen readers only. */
+  .cz .cz-chart span {
+    left: 0;
+    width: 1px;
+    padding: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+  .cz-end h2 {
+    line-height: 0.95;
+  }
+  .cz-links {
+    width: 100%;
+  }
+  .cz-links .button {
+    flex: 1 1 280px;
+  }
+}
+@media (max-width: 480px) {
+  .cz-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
