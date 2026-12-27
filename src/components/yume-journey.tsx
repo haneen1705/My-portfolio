@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import {
   useRef,
   useState,
@@ -8,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { knots, links, palette, pieces, steps, yarns } from "@/data/yume";
-import { featuredProjects, projectLink } from "@/data/featured-projects";
+import { featuredProjects } from "@/data/featured-projects";
 import { YumeThread } from "./yume-thread";
 import "./yume-journey.css";
 
@@ -368,10 +369,9 @@ export function YumeJourney() {
             <Out className="ym-button is-solid" href={links.shop}>
               Visit the live shop
             </Out>
-            <a className="ym-button" {...projectLink(commerza)}>
-              Next journey: Commerza <span aria-hidden="true">↗</span>
-              <span className="visually-hidden"> (opens in a new tab)</span>
-            </a>
+            <Link className="ym-button" href={commerza.href}>
+              Next journey: Commerza <span aria-hidden="true">→</span>
+            </Link>
             <Out className="ym-behance" href={links.behance}>
               See every board on Behance
             </Out>

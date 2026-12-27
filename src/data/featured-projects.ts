@@ -59,7 +59,7 @@ export const featuredProjects: FeaturedProject[] = [
     width: 1200,
     height: 900,
     alt: "Commerza dashboard on a tablet",
-    href: "https://www.behance.net/gallery/250665545/Commerza-E-commerce-Dashboard-UIUX-Design",
+    href: "/work/commerza",
   },
   {
     slug: "zeyphr",
