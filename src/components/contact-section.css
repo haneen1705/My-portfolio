@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 172px 6.944% 120px;
+  padding: 172px 6.944% 80px;
   text-align: center;
   /* The top padding clears the fixed header when a Contact link lands here. */
   scroll-margin-top: 0;
@@ -31,55 +31,14 @@
 .contact-section .contact-sent {
   justify-items: center;
 }
-.contact-direct {
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-  margin-top: 40px;
-}
-.contact-direct > p {
-  font-size: 16px;
-  color: #a3a3a0;
-}
-.contact-direct-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-}
-.contact-email {
-  font-size: 18px;
-  color: var(--muted);
-  text-decoration: underline;
-  text-decoration-color: #ffffff40;
-  text-underline-offset: 6px;
-  transition:
-    color 0.2s,
-    text-decoration-color 0.2s;
-}
-.contact-email:hover,
-.contact-email:focus-visible {
-  color: var(--accent);
-  text-decoration-color: currentColor;
-}
 @media (max-width: 900px) {
   .contact-section {
-    padding: 110px 7% 80px;
+    padding: 110px 7% 50px;
   }
   .contact-section .section-label {
     font-size: 20px;
   }
   .contact-section h2 {
     margin: 16px 0 32px;
-  }
-}
-@media (max-width: 700px) {
-  .contact-direct-actions {
-    gap: 12px;
-  }
-  .contact-direct-actions .button {
-    padding-inline: 16px;
-    font-size: 16px;
-    white-space: nowrap;
   }
 }
