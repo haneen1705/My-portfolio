@@ -1,6 +1,6 @@
 import { services } from "@/data/services";
 
-/* The contact form's fields and rules, shared by the form in the footer
+/* The contact form's fields and rules, shared by the form
    (contact-form.tsx) and the route that emails it (api/contact/route.ts). */
 
 export const OTHER_PROJECT = "Something else";

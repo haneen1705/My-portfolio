@@ -8,7 +8,7 @@ import {
   type ContactValues,
 } from "@/lib/contact";
 
-/* Emails the footer's contact form to Haneen through Resend.
+/* Emails the contact form to Haneen through Resend.
    Needs RESEND_API_KEY in the Vercel project's environment variables. Until a
    domain is verified in Resend, its onboarding@resend.dev sender only
    delivers to the Resend account's own address, so sign up with site.email.
