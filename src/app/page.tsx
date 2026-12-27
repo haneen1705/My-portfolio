@@ -9,6 +9,7 @@ import { RainOnGlass } from "@/components/rain-on-glass";
 import { SiteFooter } from "@/components/site-footer";
 import { Testimonials } from "@/components/testimonials";
 import { ServicesScroll } from "@/components/services-scroll";
+import { ProcessSheets } from "@/components/process-sheets";
 import { ProjectDeck } from "@/components/project-deck";
 import { featuredProjects } from "@/data/featured-projects";
 
@@ -159,6 +160,7 @@ export default function Home() {
         </section>
         <ProjectDeck items={featuredProjects} />
         <ServicesScroll />
+        <ProcessSheets />
         <Testimonials />
         <SiteFooter home="#main" />
       </main>
