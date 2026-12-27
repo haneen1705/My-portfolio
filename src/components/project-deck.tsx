@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { FeaturedProject } from "@/data/featured-projects";
+import { projectLink, type FeaturedProject } from "@/data/featured-projects";
 
 const AUTOPLAY_MS = 6000;
 const DRAG_THRESHOLD = 56;
@@ -179,14 +179,12 @@ export function ProjectDeck({ items }: { items: FeaturedProject[] }) {
           const abs = Math.abs(d);
           const isActive = d === 0;
           return (
-            <a
+            <Link
               key={p.slug}
               className={`deck-card${isActive ? " is-active" : ""}`}
-              href={p.href}
-              target="_blank"
-              rel="noreferrer"
+              {...projectLink(p)}
               aria-hidden={!isActive}
-              aria-label={`${p.title} — ${p.kind}. Opens on Behance in a new tab`}
+              aria-label={`${p.title} — ${p.kind}. ${p.href.startsWith("/") ? "Opens the case study" : "Opens in a new tab"}`}
               tabIndex={isActive ? 0 : -1}
               data-abs={abs}
               data-hidden={abs > 2}
@@ -217,7 +215,7 @@ export function ProjectDeck({ items }: { items: FeaturedProject[] }) {
                 <h3>{p.title}</h3>
                 <p className="deck-desc">{p.description}</p>
               </div>
-            </a>
+            </Link>
           );
         })}
       </div>

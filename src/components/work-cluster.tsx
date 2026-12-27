@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { gsap } from "gsap";
 import { useEffect, useRef, useState } from "react";
-import type { FeaturedProject } from "@/data/featured-projects";
+import { projectLink, type FeaturedProject } from "@/data/featured-projects";
 
 /*
  * A 3D cluster of project cards on a dark stage. When it comes on screen the
@@ -228,12 +229,10 @@ export function WorkCluster({ items }: { items: FeaturedProject[] }) {
           {projects.map((p, i) => {
             const slot = PROJECT_SLOTS[i];
             return (
-              <a
+              <Link
                 key={p.slug}
                 className={`work-card${active === i ? " is-active" : ""}`}
-                href={p.href}
-                target="_blank"
-                rel="noreferrer"
+                {...projectLink(p)}
                 data-project={i}
                 data-order={i}
                 data-slot={`${slot.x},${slot.y},${slot.z},${slot.r},${slot.s}`}
@@ -241,7 +240,7 @@ export function WorkCluster({ items }: { items: FeaturedProject[] }) {
                 onPointerLeave={() => setActive(null)}
                 onFocus={() => setActive(i)}
                 onBlur={() => setActive(null)}
-                aria-label={`${p.title}, ${p.kind}. Opens on Behance`}
+                aria-label={`${p.title}, ${p.kind}. ${p.href.startsWith("/") ? "Opens the case study" : "Opens in a new tab"}`}
               >
                 <Image
                   src={p.cover}
@@ -251,7 +250,7 @@ export function WorkCluster({ items }: { items: FeaturedProject[] }) {
                   priority={i < 2}
                   style={p.focus ? { objectPosition: p.focus } : undefined}
                 />
-              </a>
+              </Link>
             );
           })}
         </div>
@@ -273,10 +272,8 @@ export function WorkCluster({ items }: { items: FeaturedProject[] }) {
       <ol className="work-index">
         {projects.map((p, i) => (
           <li key={p.slug}>
-            <a
-              href={p.href}
-              target="_blank"
-              rel="noreferrer"
+            <Link
+              {...projectLink(p)}
               className={active === i ? "is-active" : undefined}
               onPointerEnter={() => setActive(i)}
               onPointerLeave={() => setActive(null)}
@@ -290,7 +287,7 @@ export function WorkCluster({ items }: { items: FeaturedProject[] }) {
               <span className="work-index-arrow" aria-hidden="true">
                 ↗
               </span>
-            </a>
+            </Link>
           </li>
         ))}
       </ol>
