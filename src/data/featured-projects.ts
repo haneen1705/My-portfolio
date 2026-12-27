@@ -33,7 +33,7 @@ export const featuredProjects: FeaturedProject[] = [
     width: 1200,
     height: 854,
     alt: "YUME logo on a dusty rose paper texture",
-    href: "https://www.behance.net/gallery/254810287/YUME-Handmade-Crochet-E-Commerce-UI-UX-Web-design",
+    href: "/work/yume",
   },
   {
     slug: "dukkan",

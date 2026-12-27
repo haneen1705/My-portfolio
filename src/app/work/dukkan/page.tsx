@@ -29,8 +29,8 @@ export default function DukkanPage() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      {/* Same header as the other pages, set in a slim solid bar (dk-header). */}
-      <header className="header dk-header">
+      {/* Same header as the other pages, set in a slim solid bar (header-bar). */}
+      <header className="header header-bar">
         <Link className="role" href="/">
           Product Designer
         </Link>

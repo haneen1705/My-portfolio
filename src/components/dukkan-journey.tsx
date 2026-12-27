@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import {
   useEffect,
   useRef,
@@ -601,10 +602,9 @@ export function DukkanJourney() {
                   كل صفقة تبدأ هنا
                 </h2>
                 <p>Every deal starts here. Fahd’s ended here too.</p>
-                <a className="button" href={yume.href} target="_blank" rel="noreferrer">
-                  Next journey: Yume <span aria-hidden="true">↗</span>
-                  <span className="visually-hidden"> (opens in a new tab)</span>
-                </a>
+                <Link className="button" href={yume.href}>
+                  Next journey: Yume <span aria-hidden="true">→</span>
+                </Link>
                 <a className="dk-behance" href={BEHANCE} target="_blank" rel="noreferrer">
                   See every board on Behance <span aria-hidden="true">↗</span>
                   <span className="visually-hidden"> (opens in a new tab)</span>
