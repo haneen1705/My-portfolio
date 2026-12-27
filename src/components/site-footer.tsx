@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { site } from "@/data/site";
-import { featuredProjects } from "@/data/featured-projects";
+import { featuredProjects, projectLink } from "@/data/featured-projects";
 import { MotionControl } from "@/components/motion-control";
 import { NameReel } from "@/components/name-reel";
 import { RESUME_URL } from "@/components/resume-link";
@@ -110,9 +110,9 @@ export function SiteFooter({ home = "/" }: { home?: string }) {
             <ul>
               {featuredProjects.map((p) => (
                 <li key={p.slug}>
-                  <a href={p.href} target="_blank" rel="noreferrer">
+                  <Link {...projectLink(p)}>
                     {p.title}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

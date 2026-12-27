@@ -8,10 +8,18 @@ export type FeaturedProject = {
   width: number;
   height: number;
   alt: string;
+  /** An outside page, or a path on this site ("/work/dukkan") for a case study built here. */
   href: string;
   /** CSS object-position for the portrait card crop on /work (default centre). */
   focus?: string;
 };
+
+/** Case studies on this site open in place; outside ones open a new tab. */
+export function projectLink(p: Pick<FeaturedProject, "href">) {
+  return p.href.startsWith("/")
+    ? { href: p.href }
+    : { href: p.href, target: "_blank", rel: "noreferrer" };
+}
 
 export const featuredProjects: FeaturedProject[] = [
   {
@@ -38,7 +46,7 @@ export const featuredProjects: FeaturedProject[] = [
     width: 1200,
     height: 1188,
     alt: "Dukkan marketplace home screen held in a hand",
-    href: "https://www.behance.net/gallery/253454509/Dukkan-Saudi-Marketplace-UIUX-Design-Case-Study",
+    href: "/work/dukkan",
   },
   {
     slug: "commerza",
