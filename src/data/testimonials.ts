@@ -14,13 +14,25 @@ export type Testimonial = {
   quote: string[];
   /** optional portrait in public/assets/people/ */
   photo?: string;
+  /** their website or LinkedIn profile; the name on the card links to it */
+  link?: string;
 };
 
 export const TESTIMONIALS: Testimonial[] = [
   {
+    name: "Musaab Ameen",
+    title: "Owner and CEO of ORPEAKS · Co-founder - Executive manager at Barsbay IO",
+    relation: "Worked with Haneen · Dec 2026",
+    link: "https://musaabgaafar.com/",
+    quote: [
+      "We’ve had the pleasure of working with Haneen, and we’ve been genuinely impressed by the quality of her work. As a UI/UX designer, she is highly creative and consistently delivers excellent work.",
+    ],
+  },
+  {
     name: "Shaza Ali",
     title: "User Experience Designer · User Interface Designer · UI/UX Mentor",
     relation: "Worked with Haneen on the same team · Mar 2026",
+    link: "https://shazaali.framer.website/",
     quote: [
       "Haneen is genuinely one of the most talented people I’ve had the chance to work with. Even though she is still a student, she is highly passionate, ambitious, and truly loves what she does.",
     ],
@@ -29,6 +41,7 @@ export const TESTIMONIALS: Testimonial[] = [
     name: "Eng. Mohamed Kamar",
     title: "UI/UX & Product Design Educator · Design Systems Specialist",
     relation: "Haneen’s mentor · May 2025",
+    link: "https://www.linkedin.com/in/engmohamedkamar/",
     quote: [
       "What stood out most was her attention to detail, openness to feedback, and the way she translated user needs into clean and effective interfaces. She’s a fast learner, a team player, and someone I believe will make a valuable contribution to any team she joins.",
     ],
@@ -37,6 +50,7 @@ export const TESTIMONIALS: Testimonial[] = [
     name: "Sara Wagdy",
     title: "Field Force Trainer · Learning & Development Specialist",
     relation: "Haneen’s mentor · Apr 2025",
+    link: "https://www.linkedin.com/in/sarawagdy/",
     quote: [
       "I had the pleasure of mentoring Haneen during the Soft Skills track of the Digital Egypt Pioneers Initiative, and she was truly one of the standout participants in the group.",
     ],

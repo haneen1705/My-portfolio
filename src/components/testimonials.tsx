@@ -253,7 +253,26 @@ export function Testimonials() {
                   ))}
                 </blockquote>
                 <div className="words-who">
-                  <p className="words-name">{t.name}</p>
+                  <p className="words-name">
+                    {t.link ? (
+                      <a
+                        href={t.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${t.name} (opens in a new tab)`}
+                        tabIndex={isActive ? undefined : -1}
+                        draggable={false}
+                        onClick={(e) => {
+                          // a drag that ends on the name is not a click
+                          if (moved.current) e.preventDefault();
+                        }}
+                      >
+                        {t.name} <span aria-hidden="true">↗</span>
+                      </a>
+                    ) : (
+                      t.name
+                    )}
+                  </p>
                   <p className="words-title">{t.title}</p>
                   {t.relation && <p className="words-rel">{t.relation}</p>}
                 </div>
