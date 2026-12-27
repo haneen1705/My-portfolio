@@ -85,6 +85,6 @@ export const featuredProjects: FeaturedProject[] = [
     width: 1200,
     height: 1158,
     alt: "ZAD Market grocery app on a phone beside a rock",
-    href: "https://www.behance.net/gallery/240022005/ZAD-Market-Smart-Hypermarket-for-Saudi-Market",
+    href: "/work/zad",
   },
 ];

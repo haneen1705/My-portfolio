@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { featuredProjects, projectLink } from "@/data/featured-projects";
+import { featuredProjects } from "@/data/featured-projects";
 import {
   colours,
   drawn,
@@ -656,10 +657,9 @@ export function ZeyphrJourney() {
           <h2 id="zy-end-title">Talk soon?</h2>
           <p>I’ll remember where we stopped.</p>
           <div className="zy-links">
-            <a className="button" {...projectLink(next)}>
-              Next journey: {next.title} <span aria-hidden="true">↗</span>
-              <span className="visually-hidden"> (opens in a new tab)</span>
-            </a>
+            <Link className="button" href={next.href}>
+              Next journey: {next.title} <span aria-hidden="true">→</span>
+            </Link>
             <a className="button button-secondary" href={zeyphrBehance} target="_blank" rel="noreferrer">
               See every board on Behance <span aria-hidden="true">↗</span>
               <span className="visually-hidden"> (opens in a new tab)</span>

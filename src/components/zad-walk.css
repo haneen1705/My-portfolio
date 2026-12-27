@@ -1,0 +1,1065 @@
+/* The ZAD case study (/work/zad): a walk down a drawn hypermarket aisle, a
+   checkout with a printed receipt, and a delivery route. */
+.zd {
+  --green: #05533f;
+  --yellow: #fbc116;
+  --mint: #e5edea;
+  --ink: #10241d;
+  --soft: #43584f;
+  --top: 104px;
+  overflow: clip;
+  padding-top: var(--top);
+  background: var(--mint);
+  color: var(--ink);
+  font-family: var(--font-jakarta), Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.zd :is(h1, h2, h3, p, ul, ol, dl, dd, blockquote) {
+  margin: 0;
+}
+.zd :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+.zd :is(h1, h2, h3) {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.zd p {
+  text-wrap: pretty;
+}
+.zd img {
+  display: block;
+}
+.zd button {
+  font-family: inherit;
+  letter-spacing: normal;
+  cursor: pointer;
+}
+.zd :is(a, button):focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 0;
+  box-shadow: 0 0 0 8px var(--green);
+}
+.zd :is(section):focus {
+  outline: 0;
+}
+
+.zd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 8px 22px;
+  border: 3px solid var(--ink);
+  border-radius: 25px;
+  background: #fff;
+  color: var(--green) !important;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+.zd-btn.is-green {
+  background: var(--green);
+  color: #fff !important;
+}
+.zd-btn.is-yellow {
+  background: var(--yellow);
+  color: var(--ink) !important;
+}
+.zd-btn.is-line {
+  border-color: #fff;
+  background: none;
+  color: #fff !important;
+}
+@media (hover: hover) {
+  .zd-btn:hover {
+    filter: brightness(1.1);
+  }
+}
+.zd-round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+.zd-round path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.zd-round .is-body {
+  fill: var(--yellow);
+}
+
+/* ---------- The walk ---------- */
+.zd-walk {
+  height: 620vh;
+}
+.zd-stage {
+  --cam: 60;
+  --bob: 0;
+  --in: 0;
+  /* One store unit, and half the width of the aisle. */
+  --u: calc(100cqh / 636);
+  --ax: clamp(250 * var(--u), 64cqw, 430 * var(--u));
+  --ox: 44%;
+  --oy: calc(250 * var(--u));
+  /* Drawn small and scaled up on phones, to spare their memory. */
+  --q: 1;
+  position: sticky;
+  top: var(--top);
+  height: calc(100vh - var(--top));
+  height: calc(100svh - var(--top));
+  overflow: hidden;
+  overflow: clip;
+  background: #2b333c;
+  container-type: size;
+}
+.zd-world {
+  position: absolute;
+  inset: 0;
+  perspective: calc(820 * var(--u));
+  perspective-origin: var(--ox) var(--oy);
+}
+.zd-block,
+.zd-group {
+  display: contents; /* the perspective only reaches direct children */
+}
+.zd-block i,
+.zd-end-wall {
+  position: absolute;
+  left: var(--ox);
+  top: var(--oy);
+  transform-origin: 0 0;
+  background-size: 100% 100%;
+}
+.zd-end-wall {
+  width: calc(1440 * var(--u) / var(--q));
+  height: calc(810 * var(--u) / var(--q));
+  background-image: url(/assets/zad/x-till.webp);
+  transform: translate3d(calc(-720 * var(--u)), calc(-453 * var(--u)), calc((var(--cam) - 4540) * var(--u))) scale(var(--q));
+}
+.zd-block i {
+  --near: calc((var(--z) + 1067 + var(--cam)) * var(--u));
+  --far: calc((var(--z) + var(--cam)) * var(--u));
+}
+.zd-block :is(.is-ceiling, .is-floor) {
+  width: calc(2 * var(--ax) / var(--q));
+  height: calc(1070 * var(--u) / var(--q));
+}
+.zd-block .is-ceiling {
+  background-image: url(/assets/zad/x-ceil.webp);
+  transform: translate3d(calc(-1 * var(--ax)), calc(-300 * var(--u)), var(--far)) rotateX(90deg) scale(var(--q));
+}
+.zd-block .is-floor {
+  background-color: #dcd4c5;
+  background-image: url(/assets/zad/x-floor.webp);
+  transform: translate3d(calc(-1 * var(--ax)), calc(300 * var(--u)), var(--far)) rotateX(90deg) scale(var(--q));
+}
+.zd-block :is(.is-left, .is-right) {
+  width: calc(1070 * var(--u) / var(--q));
+  height: calc(602 * var(--u) / var(--q));
+}
+.zd-block .is-left {
+  transform: translate3d(calc(-1 * var(--ax)), calc(-301 * var(--u)), var(--near)) rotateY(90deg) scale(var(--q));
+}
+.zd-block .is-right {
+  transform: translate3d(var(--ax), calc(-301 * var(--u)), var(--near)) rotateY(90deg) scale(var(--q));
+}
+.zd-block .is-a {
+  background-image: url(/assets/zad/x-wall1.webp);
+}
+.zd-block .is-b {
+  background-image: url(/assets/zad/x-wall2.webp);
+}
+.zd-sign {
+  --w: min(560 * var(--u), 1.4 * var(--ax));
+  position: absolute;
+  left: var(--ox);
+  top: var(--oy);
+  box-sizing: border-box;
+  width: var(--w);
+  padding: 0.3em 0.2em 0.4em;
+  border: calc(6 * var(--u)) solid var(--green);
+  border-radius: calc(10 * var(--u));
+  background: #fbd21e;
+  font-size: calc(var(--w) / 11.6);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+  transform-origin: 0 0;
+  transform: translate3d(calc(var(--w) / -2), calc(-236 * var(--u)), calc((var(--z) + var(--cam)) * var(--u)));
+}
+.zd-sign::before {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 100%;
+  height: calc(60 * var(--u));
+  border: solid #1b2a26;
+  border-width: 0 calc(5 * var(--u));
+}
+.zd .zd-item {
+  position: absolute;
+  left: var(--ox);
+  top: var(--oy);
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  transform: translate3d(
+      calc(var(--s) * (var(--ax) - 14 * var(--u))),
+      calc(var(--y) * var(--u)),
+      calc((var(--z) + var(--cam)) * var(--u))
+    )
+    translate(calc(-50% - 50% * var(--s)), -100%);
+}
+.zd-good {
+  position: relative;
+  display: block;
+  height: calc(var(--h) * var(--u));
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.zd-good img {
+  width: auto;
+  height: 100%;
+}
+.zd-good .zd-print {
+  position: absolute;
+  left: 14%;
+  top: 50%;
+  width: 52%;
+  height: auto;
+}
+.zd-good[data-gone] {
+  visibility: hidden;
+}
+@media (hover: hover) {
+  .zd-item:hover .zd-good {
+    transform: translateY(-6%) scale(1.06);
+  }
+}
+.zd-label {
+  position: relative;
+  margin-top: calc(-12 * var(--u));
+  padding: 0.18em 0.55em 0.23em;
+  border: calc(3 * var(--u)) solid var(--ink);
+  border-radius: calc(7 * var(--u));
+  background: var(--yellow);
+  font-size: calc(22 * var(--u));
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.zd-shopper {
+  position: absolute;
+  left: calc(var(--ox) - 168 * var(--u));
+  bottom: calc(8 * var(--u));
+  width: calc(246 * var(--u));
+  aspect-ratio: 603 / 1200;
+  pointer-events: none;
+  transform-origin: 40% 100%;
+  transform: translateY(calc(var(--bob) * -5 * var(--u))) rotate(calc((var(--bob) - 0.5) * var(--in) * 0.8deg));
+}
+.zd-shopper::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1.2%;
+  width: 96%;
+  height: 4%;
+  border-radius: 50%;
+  background: #1b2a2655;
+  filter: blur(5px);
+}
+.zd-shopper > img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.zd-shopper span {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: 0 -100%;
+}
+.zd-shopper span img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.zd-shopper span[data-fresh] {
+  animation: zd-drop 0.7s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+@keyframes zd-drop {
+  from {
+    transform: translateY(-240%) rotate(-16deg);
+  }
+  70% {
+    transform: translateY(8%);
+  }
+}
+
+/* The sign over the door lifts away as the walk starts. */
+.zd-board {
+  position: absolute;
+  z-index: 2;
+  right: max(3cqw, calc(50cqw - 720px));
+  top: calc(40 * var(--u));
+  box-sizing: border-box;
+  width: clamp(400px, 540 * var(--u), 46cqw);
+  padding: calc(24 * var(--u)) calc(32 * var(--u)) calc(30 * var(--u));
+  border: 4px solid var(--ink);
+  border-radius: 16px;
+  background: var(--green);
+  color: #fff;
+  text-align: center;
+  transform: translateY(calc(var(--in) * -130%));
+}
+.zd-board::before {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 100%;
+  height: 200%;
+  border: solid #1b2a26;
+  border-width: 0 6px;
+}
+.zd-board img {
+  width: calc(116 * var(--u));
+  height: auto;
+  margin: 0 auto calc(10 * var(--u));
+}
+.zd-board h1 {
+  font-size: clamp(30px, 52 * var(--u), 5cqw);
+}
+.zd-board p {
+  margin-top: calc(10 * var(--u));
+  font-size: clamp(15px, 19 * var(--u), 26px);
+}
+[data-inside] .zd-board {
+  visibility: hidden;
+}
+
+.zd-bar {
+  position: absolute;
+  z-index: 3;
+  left: 32px;
+  right: 32px;
+  bottom: 26px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.zd-bar > * {
+  pointer-events: auto;
+}
+.zd-bar .is-next {
+  margin-left: auto;
+}
+.zd-bar .is-green {
+  padding-right: 8px;
+}
+.zd-bar strong {
+  min-width: 32px;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: var(--yellow);
+  color: var(--ink);
+}
+.zd-bar[data-open] > :nth-child(n + 3) {
+  visibility: hidden;
+}
+
+/* ---------- The panel ---------- */
+.zd-panel {
+  position: absolute;
+  z-index: 4;
+  right: 24px;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: clamp(376px, 31cqw, 480px);
+  max-height: calc(100cqh - 32px);
+  border: 4px solid var(--ink);
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 30px 60px -20px #03261d80;
+  overflow: hidden;
+  animation: zd-open 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes zd-open {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+}
+.zd-panel > .zd-btn {
+  flex: none;
+  margin: 12px 20px 18px;
+}
+.zd-close {
+  position: absolute;
+  z-index: 1;
+  right: 12px;
+  top: 12px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: var(--mint);
+}
+.zd-read {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 20px 20px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 16px;
+  color: var(--soft);
+}
+.zd-read h2 {
+  margin-top: 4px;
+  color: var(--ink);
+  font-size: clamp(26px, 5cqh, 34px);
+}
+.zd-read .zd-lead {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.zd-quote,
+.zd-bars,
+.zd-rivals {
+  margin-right: 48px !important;
+}
+.zd-quote {
+  padding: 14px 18px;
+  border-radius: 20px 20px 20px 4px;
+  background: var(--mint);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.zd-bars {
+  display: grid;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.zd-bars li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.zd-bars li::after {
+  content: "";
+  flex: 0 0 100%;
+  height: 10px;
+  margin-top: 3px;
+  border-radius: 5px;
+  background: linear-gradient(var(--green) 0 0) 0 / calc(var(--v) * 1%) 100% no-repeat var(--mint);
+}
+.zd-rivals {
+  display: grid;
+  gap: 8px;
+  line-height: 1.35;
+}
+.zd-rivals dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+.zd-face {
+  width: 100%;
+  height: clamp(120px, 30cqh, 250px);
+  border-radius: 20px;
+  background: var(--green);
+  object-fit: contain;
+  object-position: 100% 100%;
+}
+.zd-phone {
+  width: 190px;
+  height: clamp(130px, 32cqh, 330px);
+  margin: 0 auto;
+  box-sizing: border-box;
+  border: 6px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  overflow: hidden;
+}
+.zd-phone img {
+  width: 100%;
+  height: auto;
+}
+.zd-wide {
+  max-width: calc(100% - 48px);
+  max-height: 34cqh;
+  border-radius: 18px;
+}
+.zd-tile {
+  display: grid;
+  place-items: center;
+  height: clamp(110px, 24cqh, 190px);
+  border-radius: 20px;
+  background: var(--mint);
+}
+.zd-tile img {
+  max-width: 62%;
+  height: auto;
+  max-height: 78%;
+  object-fit: contain;
+}
+.zd-night {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.zd-night img {
+  max-width: calc(100% - 48px);
+  max-height: 30cqh;
+}
+.zd-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px 0 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+.zd-switch i {
+  width: 48px;
+  height: 28px;
+  box-sizing: border-box;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: radial-gradient(circle at 11px 50%, var(--yellow) 8px, #0000 8.5px) var(--mint);
+}
+.zd-switch[aria-checked="true"] i {
+  background: radial-gradient(circle at 31px 50%, var(--yellow) 8px, #0000 8.5px) var(--ink);
+}
+
+/* ---------- The checkout ---------- */
+.zd-checkout {
+  --stage: calc(100svh - var(--top));
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  scroll-margin-top: var(--top);
+  background: #b9a68c;
+}
+.zd-counter,
+.zd-thanks {
+  position: sticky;
+  top: var(--top);
+  height: var(--stage);
+}
+.zd-counter {
+  grid-area: 1 / 1 / 2 / 3;
+  overflow: hidden;
+  container-type: size;
+}
+/* The whole picture, wide enough to fill, a little below its middle. */
+.zd-counter > div {
+  --w: max(100cqw, 100cqh * 16 / 9);
+  position: absolute;
+  left: calc((100cqw - var(--w)) / 2);
+  top: calc((100cqh - var(--w) * 9 / 16) * 0.75);
+  width: var(--w);
+  aspect-ratio: 16 / 9;
+}
+.zd-counter > div > img {
+  width: 100%;
+  height: 100%;
+}
+.zd-receipt {
+  grid-area: 1 / 1;
+  position: relative;
+  padding: 20px 0 40px 5vw;
+  font-family: var(--font-courier), "Courier New", monospace;
+  filter: drop-shadow(0 14px 18px #03261d88);
+}
+.zd-receipt > div {
+  --bite: 14px;
+  box-sizing: border-box;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  padding: 26px 28px 36px;
+  background: #fffdf4;
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: center;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / var(--bite) 100% repeat-x;
+}
+.zd-receipt img {
+  width: 104px;
+  height: auto;
+  margin: 0 auto 6px;
+}
+.zd .zd-receipt h2 {
+  margin-bottom: 4px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.zd .zd-receipt ul {
+  margin: 12px 0;
+  padding: 6px 0;
+  border: dashed var(--ink);
+  border-width: 2px 0;
+  text-align: left;
+}
+.zd-receipt li {
+  padding: 7px 0;
+}
+.zd-receipt strong,
+.zd-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-weight: 700;
+}
+.zd-receipt strong span:last-child {
+  flex: none;
+}
+.zd-total {
+  font-size: 22px;
+}
+.zd-thanks {
+  grid-area: 1 / 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  box-sizing: border-box;
+  padding: 0 32px 26px 4vw;
+  color: #fff;
+}
+.zd-thanks > div {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 760px;
+  box-sizing: border-box;
+  padding: 20px 24px 22px;
+  border: 4px solid var(--ink);
+  border-radius: 22px;
+  background: var(--green);
+}
+.zd-thanks h2 {
+  font-size: clamp(28px, 3vw, 52px);
+}
+.zd-thanks p {
+  margin-top: 6px;
+}
+/* What was bought stands on the edge of the counter. */
+.zd .zd-thanks .zd-goods {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 2%;
+  margin: 0;
+}
+.zd-goods img {
+  flex: 0 1 auto;
+  width: 14.5%;
+  max-height: 24vh;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.zd .zd-thanks ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.zd-thanks li button {
+  min-height: 40px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* ---------- The delivery ---------- */
+.zd-delivery {
+  --t: 0;
+  height: 260vh;
+}
+.zd-street {
+  --u: calc(100cqh / 636);
+  position: sticky;
+  top: var(--top);
+  height: calc(100vh - var(--top));
+  height: calc(100svh - var(--top));
+  overflow: hidden;
+  container-type: size;
+  background: #5b5450;
+}
+.zd-city {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.zd-street header {
+  position: relative;
+  padding: calc(16 * var(--u)) 5cqw 0;
+  font-weight: 600;
+}
+.zd-street h2 {
+  font-size: clamp(30px, 50 * var(--u), 72px);
+}
+.zd-street ol {
+  position: absolute;
+  left: 3cqw;
+  right: 3cqw;
+  top: calc(120 * var(--u));
+  bottom: calc(100 * var(--u));
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.4cqw;
+}
+.zd-street li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.zd-street li::after {
+  content: "";
+  flex: 1;
+  width: 8px;
+  background: var(--ink);
+}
+.zd-street li div {
+  /* White until the van reaches the sign, yellow after. */
+  --on: clamp(0%, (var(--t) * 7 - var(--i) - 0.4) * 400%, 100%);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(200 * var(--u));
+  padding: calc(14 * var(--u)) clamp(8px, 1.1cqw, 22px);
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--yellow) var(--on), #fff);
+  line-height: 1.35;
+}
+.zd-street h3 {
+  font-size: clamp(18px, 1.75cqw, 34px);
+}
+.zd-when {
+  margin: 2px 0 4px !important;
+  font-size: clamp(13px, 1.15cqw, 22px);
+  font-weight: 700;
+}
+.zd-what {
+  font-size: clamp(13px, 1.15cqw, 22px);
+}
+.zd-van {
+  position: absolute;
+  bottom: calc(26 * var(--u));
+  left: calc(var(--t) * 100cqw - var(--t) * 290 * var(--u) - (1 - var(--t)) * 120 * var(--u));
+  width: calc(290 * var(--u));
+}
+.zd-van img {
+  width: 100%;
+  height: auto;
+}
+.zd-van img + img {
+  position: absolute;
+  left: 14%;
+  top: 22%;
+  width: 31%;
+}
+
+/* ---------- Delivered ---------- */
+.zd-end {
+  padding: clamp(50px, 5vw, 100px) 5vw clamp(60px, 6vw, 120px);
+  border-top: 4px solid var(--ink);
+  background: var(--green);
+  color: #fff;
+  text-align: center;
+}
+.zd-end h2 {
+  font-size: clamp(30px, 3.4vw, 60px);
+}
+.zd .zd-end ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px clamp(10px, 1.4vw, 28px);
+  margin: clamp(26px, 3vw, 50px) 0;
+}
+.zd-end li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  width: clamp(130px, 11vw, 200px);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.zd-end li img {
+  width: 76%;
+  height: auto;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: #fff;
+}
+.zd-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ---------- Tall and narrow windows ---------- */
+@media (max-width: 900px) {
+  .zd {
+    --top: 64px;
+  }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .zd-stage {
+    --u: calc(100cqh / 772);
+    --ox: 50%;
+    --oy: calc(300 * var(--u));
+    --q: 2;
+  }
+  .zd-world {
+    perspective: calc(560 * var(--u));
+  }
+  .zd-shopper {
+    left: calc(50% - 60 * var(--u));
+    bottom: max(82px, 76 * var(--u));
+    width: calc(176 * var(--u));
+  }
+  .zd-board {
+    left: 0;
+    right: 0;
+    top: 26px;
+    width: min(100cqw - 32px, 560px);
+    margin: 0 auto;
+    padding: 14px 18px 18px;
+  }
+  .zd-board img {
+    width: 84px;
+    margin-bottom: 8px;
+  }
+  .zd-board h1 {
+    font-size: clamp(26px, 8.2cqw, 52px);
+  }
+  .zd-board p {
+    margin-top: 8px;
+    font-size: clamp(15px, 2.6cqw, 21px);
+  }
+  .zd-bar {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    gap: 6px;
+  }
+  .zd-bar .zd-btn {
+    padding: 6px 13px;
+    font-size: 16px;
+  }
+  .zd-bar .is-green {
+    padding-right: 7px;
+  }
+  .zd-bar .zd-speaker {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+  }
+  .zd-panel {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 12px;
+    width: auto;
+    max-width: 560px;
+    max-height: 76cqh;
+    margin: 0 auto;
+  }
+  .zd-panel > .zd-btn {
+    margin: 10px 16px 14px;
+  }
+  .zd-read {
+    gap: 8px;
+    padding: 16px 16px 0;
+  }
+  .zd-phone {
+    height: clamp(120px, 27cqh, 300px);
+  }
+  .zd-face {
+    height: clamp(110px, 22cqh, 220px);
+  }
+  .zd-night img {
+    max-height: 24cqh;
+  }
+
+  .zd-checkout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .zd-counter {
+    grid-area: 1 / 1;
+  }
+  .zd-receipt {
+    padding: 22px 20px 130px;
+  }
+  .zd-receipt > div {
+    padding: 24px 22px 34px;
+  }
+  .zd-thanks {
+    grid-area: 2 / 1;
+    position: relative;
+    top: 0;
+    height: auto;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 22px 20px 26px;
+    border-top: 6px solid var(--yellow);
+    background: var(--green);
+  }
+  .zd .zd-thanks .zd-goods {
+    left: 0;
+    right: -62px;
+    bottom: calc(100% + 28px);
+  }
+  .zd-goods img {
+    max-height: 88px;
+  }
+  .zd-thanks > div {
+    padding: 0;
+    border: 0;
+  }
+  .zd-thanks li button {
+    min-height: 44px;
+  }
+
+  .zd-street {
+    --u: calc(100cqh / 772);
+  }
+  .zd-city {
+    height: 82%;
+  }
+  .zd-street header {
+    padding: 14px 20px 0;
+  }
+  .zd-street h2 {
+    font-size: clamp(28px, 8.2cqw, 52px);
+  }
+  .zd-street ol {
+    left: 16px;
+    right: 16px;
+    top: 104px;
+    bottom: calc(150 * var(--u));
+    max-width: 620px;
+    margin: 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 7px;
+  }
+  .zd-street li::after {
+    display: none;
+  }
+  .zd-street li div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    min-height: 0;
+    padding: 5px 12px 6px;
+    border-width: 3px;
+    border-radius: 12px;
+  }
+  .zd-street h3 {
+    font-size: 18px;
+  }
+  .zd-when,
+  .zd-what {
+    font-size: 14px;
+  }
+  .zd-what {
+    grid-column: 1 / -1;
+    line-height: 1.3;
+  }
+  .zd-street header p {
+    font-size: 15px;
+  }
+  @container (max-height: 580px) {
+    .zd-street .zd-what {
+      display: none;
+    }
+  }
+  .zd-van {
+    bottom: calc(14 * var(--u));
+    left: calc(var(--t) * 100cqw - var(--t) * 230 * var(--u) - (1 - var(--t)) * 60 * var(--u));
+    width: calc(222 * var(--u));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zd :is(.zd-panel, .zd-shopper span, .zd-good) {
+    animation: none;
+    transition: none;
+  }
+}
+html[data-motion="off"] .zd :is(.zd-panel, .zd-shopper span, .zd-good) {
+  animation: none;
+  transition: none;
+}
+
+/* A phone on its side. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .zd-thanks {
+    position: relative;
+    top: 0;
+    height: auto;
+    align-items: flex-start;
+    padding-block: 20px;
+  }
+  .zd-goods,
+  .zd-what,
+  .zd-street header p {
+    display: none !important;
+  }
+  .zd-street li div {
+    min-height: 0;
+  }
+}
