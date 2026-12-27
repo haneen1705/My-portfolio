@@ -15,6 +15,7 @@ const RING_RADIUS = 50;
 
 export function TalkButton() {
   const [pastHero, setPastHero] = useState(false);
+  const [atContact, setAtContact] = useState(false);
 
   useEffect(() => {
     const hero = document.querySelector(".hero-scroll-stage");
@@ -23,7 +24,18 @@ export function TalkButton() {
       setPastHero(entry.boundingClientRect.bottom <= 0);
     });
     observer.observe(hero);
-    return () => observer.disconnect();
+
+    // On small screens the circle would sit on the contact form's fields, so
+    // it steps aside there (contact-form.css). The footer has WhatsApp too.
+    const contact = document.querySelector(".footer-top");
+    const contactObserver = new IntersectionObserver(([entry]) => {
+      setAtContact(entry.isIntersecting);
+    });
+    if (contact) contactObserver.observe(contact);
+    return () => {
+      observer.disconnect();
+      contactObserver.disconnect();
+    };
   }, []);
 
   if (!pastHero) return null;
@@ -33,7 +45,7 @@ export function TalkButton() {
 
   return (
     <a
-      className="talk"
+      className={atContact ? "talk is-at-contact" : "talk"}
       href={`https://wa.me/${site.whatsapp}`}
       target="_blank"
       rel="noreferrer"
