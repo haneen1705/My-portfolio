@@ -14,8 +14,8 @@ export type Testimonial = {
   quote: string[];
   /** optional portrait in public/assets/people/ */
   photo?: string;
-  /** their LinkedIn profile address; the name on the card links to it */
-  linkedin?: string;
+  /** their website or LinkedIn profile; the name on the card links to it */
+  link?: string;
 };
 
 export const TESTIMONIALS: Testimonial[] = [
@@ -31,6 +31,7 @@ export const TESTIMONIALS: Testimonial[] = [
     name: "Shaza Ali",
     title: "User Experience Designer · User Interface Designer · UI/UX Mentor",
     relation: "Worked with Haneen on the same team · Mar 2026",
+    link: "https://shazaali.framer.website/",
     quote: [
       "Haneen is genuinely one of the most talented people I’ve had the chance to work with. Even though she is still a student, she is highly passionate, ambitious, and truly loves what she does.",
     ],

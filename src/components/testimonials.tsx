@@ -254,12 +254,12 @@ export function Testimonials() {
                 </blockquote>
                 <div className="words-who">
                   <p className="words-name">
-                    {t.linkedin ? (
+                    {t.link ? (
                       <a
-                        href={t.linkedin}
+                        href={t.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`${t.name} on LinkedIn (opens in a new tab)`}
+                        aria-label={`${t.name} (opens in a new tab)`}
                         tabIndex={isActive ? undefined : -1}
                         draggable={false}
                         onClick={(e) => {
