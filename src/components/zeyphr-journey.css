@@ -677,14 +677,25 @@ html[data-motion="off"] .zy *:after {
 .zy-lights {
   display: grid;
   justify-items: center;
-  height: clamp(400px, 39vw, 800px);
+  align-content: end;
   padding-top: clamp(22px, 2.6vw, 48px);
   overflow: hidden;
   background: linear-gradient(90deg, #e3d0ff var(--cut), #300367 var(--cut));
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
 }
+/* The phone runs out of the picture, between two rows of the screen. */
 .zy-lights .zy-phone {
-  width: 66%;
-  height: max-content;
+  width: 72%;
+  aspect-ratio: 1 / 1.5;
+  border-bottom: 0;
+  border-radius: 34px 34px 0 0;
+}
+.zy-lights img {
+  pointer-events: none;
 }
 .zy-lights .zy-lit {
   position: absolute;
@@ -727,8 +738,7 @@ html[data-motion="off"] .zy *:after {
   height: 100%;
   margin: 0;
   opacity: 0;
-  cursor: ew-resize;
-  touch-action: pan-y;
+  pointer-events: none;
 }
 .zy-lights .zy-phone:focus-within {
   outline: 3px solid #d79bff;
@@ -791,6 +801,17 @@ html[data-motion="off"] .zy *:after {
   height: var(--composer);
   margin-top: clamp(40px, 5vw, 80px);
   pointer-events: none;
+}
+/* A solid floor, so answers end above the box instead of showing around it.
+   It runs on below the window for phones that show the page behind their toolbar. */
+.zy-composer:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -20px calc(var(--pad) * -1) 0 -24px;
+  background: linear-gradient(transparent, var(--ink) 20px);
+  box-shadow: 0 60px 0 var(--ink);
+  clip-path: inset(0 0 -60px 0);
 }
 .zy-composer form {
   position: relative;
@@ -1052,11 +1073,11 @@ html[data-motion="off"] .zy-join {
     padding: var(--slant) 24px 0;
   }
   .is-memory .is-right {
-    height: 96vw;
-    max-height: 700px;
+    height: auto;
+    max-height: none;
   }
   .is-memory .zy-phone {
-    margin-top: 48px;
+    margin: 50px auto 28px;
   }
   .zy-voice {
     grid-template-columns: minmax(0, 1fr);
@@ -1077,12 +1098,19 @@ html[data-motion="off"] .zy-join {
     max-width: 380px;
     margin: 0 auto;
   }
+  /* On phones the whole screen shows, sized to fit between the two bars. */
   .zy-lights {
-    height: 118vw;
-    max-height: 760px;
+    padding: 26px 0;
+  }
+  .zy-lights .zy-phone,
+  .is-memory .zy-phone {
+    width: min(58%, 300px, (100svh - 250px) / 2.2);
+    min-width: 150px;
+    border: 6px solid #050507;
+    border-radius: 30px;
   }
   .zy-lights .zy-phone {
-    max-width: 400px;
+    aspect-ratio: auto;
   }
   .zy-end > img {
     height: 118vw;

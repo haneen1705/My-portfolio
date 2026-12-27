@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { featuredProjects, projectLink } from "@/data/featured-projects";
 import {
   colours,
@@ -235,11 +235,37 @@ function Voice() {
 
 function Lights() {
   const [cut, setCut] = useState(50);
+  const phone = useRef<HTMLDivElement>(null);
+  const start = useRef<[number, number] | null>(null);
+  // iPhones only drag a range input by its tiny thumb, so the picture itself
+  // follows the finger or mouse. The input stays for keyboards and screen readers.
+  const follow = (e: MouseEvent<HTMLDivElement>) => {
+    const box = phone.current?.getBoundingClientRect();
+    if (box) setCut(Math.round(Math.min(100, Math.max(0, ((e.clientX - box.left) / box.width) * 100))));
+  };
   return (
-    <div className="zy-lights" style={{ "--cut": `${cut}%` } as CSSProperties}>
-      <div className="zy-phone">
-        <Pic name="home" alt="Zeyphr’s home screen in dark mode" w={900} h={1659} sizes="(max-width: 900px) 74vw, 24vw" />
-        <Pic className="zy-lit" name="home-light" alt="The same home screen in light mode, in soft lilac" w={900} h={1659} sizes="(max-width: 900px) 74vw, 24vw" />
+    <div
+      className="zy-lights"
+      style={{ "--cut": `${cut}%` } as CSSProperties}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        start.current = e.pointerType === "touch" ? [e.clientX, e.clientY] : null;
+      }}
+      onPointerMove={(e) => {
+        if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+        if (start.current) {
+          // A finger that moves up or down is scrolling the page.
+          const across = Math.abs(e.clientX - start.current[0]);
+          if (across < 5 || across < Math.abs(e.clientY - start.current[1])) return;
+          start.current = null;
+        }
+        follow(e);
+      }}
+      onClick={follow}
+    >
+      <div className="zy-phone" ref={phone}>
+        <Pic name="screen-dark" alt="Zeyphr’s home screen in dark mode" w={900} h={1948} sizes="(max-width: 900px) 74vw, 24vw" />
+        <Pic className="zy-lit" name="screen-light" alt="The same home screen in light mode, in soft lilac" w={900} h={1948} sizes="(max-width: 900px) 74vw, 24vw" />
         <i aria-hidden="true" />
         <input type="range" min="0" max="100" value={cut} aria-label="How much of the screen is in light mode" onChange={(e) => setCut(+e.target.value)} />
       </div>
@@ -393,12 +419,14 @@ export function ZeyphrJourney() {
   const [live, setLive] = useState(false);
   const [asked, setAsked] = useState<string[]>([]);
   const [current, setCurrent] = useState(-1);
+  const [shown, setShown] = useState(-1);
   const [back, setBack] = useState<number | null>(null);
 
   useEffect(() => {
     const root = chat.current;
     if (!root) return;
     const sections = [...root.querySelectorAll<HTMLElement>(".zy-exchange")];
+    const composer = root.querySelector<HTMLElement>(".zy-composer");
 
     // Each question is sent, then answered, the first time it comes into view.
     const arrive = new IntersectionObserver(
@@ -418,11 +446,16 @@ export function ZeyphrJourney() {
     const update = () => {
       frame = 0;
       const line = innerHeight * 0.55;
+      // The last question already on screen, so the chat box never repeats it.
+      const edge = innerHeight - (composer?.offsetHeight ?? 0);
       let at = -1;
+      let visible = -1;
       sections.forEach((s, i) => {
         if (s.getBoundingClientRect().top < line) at = i;
+        if (s.firstElementChild!.getBoundingClientRect().bottom < edge) visible = i;
       });
       setCurrent(at);
+      setShown(visible);
       if (at > 0) {
         try {
           localStorage.setItem(SEEN, questions[at].id);
@@ -555,7 +588,7 @@ export function ZeyphrJourney() {
               </Panel>
               <Panel shape="right">
                 <div className="zy-phone">
-                  <Pic name="history" alt="Chat history, with tabs for chats, images and recordings above a grid of saved images" w={900} h={1461} sizes="(max-width: 900px) 70vw, 24vw" />
+                  <Pic name="screen-history" alt="Chat history, with tabs for chats, images and recordings above a grid of saved images" w={900} h={1948} sizes="(max-width: 900px) 70vw, 24vw" />
                 </div>
               </Panel>
             </div>
@@ -613,7 +646,7 @@ export function ZeyphrJourney() {
             </div>
           </Exchange>
 
-          <Composer next={current + 1} asked={asked} />
+          <Composer next={shown + 1} asked={asked} />
         </div>
       </div>
 
