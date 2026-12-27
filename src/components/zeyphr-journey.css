@@ -1,0 +1,1113 @@
+/* The Zeyphr case study (/work/zeyphr): a chat that answers with comic
+   panels, the voice ring and real screens. */
+.zy {
+  --ink: #0f1116;
+  --night: #17082e;
+  --lilac: #f1e9ff;
+  --muted: #b6bbc9;
+  --pad: clamp(20px, 5vw, 96px);
+  --top: 104px;
+  --composer: 92px;
+  --serif: var(--font-dm-serif), Georgia, serif;
+  overflow: clip;
+  padding-top: var(--top);
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-urbanist), Arial, sans-serif;
+  font-size: clamp(18px, 1.45vw, 27px);
+  line-height: 1.5;
+}
+.zy h1,
+.zy h2,
+.zy h3,
+.zy p,
+.zy ul,
+.zy ol,
+.zy dl,
+.zy dd,
+.zy figure {
+  margin: 0;
+}
+.zy ul,
+.zy ol {
+  padding: 0;
+  list-style: none;
+}
+.zy p {
+  text-wrap: pretty;
+}
+.zy h1,
+.zy h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.06;
+}
+.zy img {
+  display: block;
+}
+.zy a:focus-visible,
+.zy button:focus-visible {
+  outline: 3px solid #d79bff;
+  outline-offset: 4px;
+}
+
+.zy-bot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  align-self: start;
+  width: 48px;
+  aspect-ratio: 1;
+  border-radius: 30%;
+  background: linear-gradient(#5b05bd, #d600db);
+}
+.zy-bot svg {
+  width: 62%;
+}
+
+/* Comic panels: a white frame with slanted sides */
+.zy-panel {
+  position: relative;
+  min-width: 0;
+}
+.zy-panel-frame {
+  height: 100%;
+  padding: 5px;
+  background: #fff;
+  clip-path: var(--cut);
+}
+.zy-panel-art {
+  height: 100%;
+  overflow: hidden;
+  background: var(--lilac);
+  color: var(--night);
+  clip-path: var(--cut);
+}
+.zy-panel-art > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.zy-panel.is-left {
+  --cut: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+}
+.zy-panel.is-right {
+  --cut: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+}
+.zy figcaption {
+  position: absolute;
+  left: 0;
+  bottom: -10px;
+  max-width: 84%;
+  padding: 0.55em 0.85em;
+  border: 3px solid var(--night);
+  background: #f4d9ff;
+  color: var(--night);
+  font-size: clamp(16px, 1.25vw, 23px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.zy-bubble {
+  position: absolute;
+  padding: 0.75em 1.1em;
+  border: 3px solid var(--night);
+  border-radius: 1.4em;
+  background: #fff;
+  color: var(--night);
+  font-size: clamp(18px, 1.7vw, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+.zy-bubble:after {
+  content: "";
+  position: absolute;
+  right: 18%;
+  bottom: -17px;
+  width: 26px;
+  height: 18px;
+  background: #fff;
+  border-right: 3px solid var(--night);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+/* Opening */
+.zy-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(480px, calc(100svh - var(--top)), 1080px);
+  padding: 28px var(--pad);
+}
+.zy-hero-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(14px, 1.5vw, 28px);
+  width: 46%;
+}
+.zy-hero .zy-bot {
+  width: clamp(52px, 5vw, 88px);
+}
+.zy h1 {
+  max-width: 9.6em;
+  font-size: clamp(40px, min(4.9vw, 9svh), 104px);
+  text-wrap: balance;
+}
+.zy-hero-copy > p {
+  max-width: 25em;
+  color: var(--muted);
+}
+.zy-hero-panel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 49%;
+}
+.zy-hero-panel .zy-panel {
+  --cut: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
+  height: 100%;
+}
+.zy-hero-panel .zy-panel-frame {
+  padding: 0 0 0 7px;
+}
+.zy-hero-panel img {
+  object-position: 50% 0;
+}
+.zy-hero-panel .zy-bubble {
+  top: 9%;
+  left: -1%;
+  width: 10.8em;
+}
+.zy-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.zy-chips :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 7px 15px;
+  border: 1px solid #8b4bd8;
+  border-radius: 26px;
+  background: #24123d;
+  color: #fff;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  font-size: clamp(16px, 1.2vw, 22px);
+  font-weight: 500;
+  line-height: 1.25;
+  transition: background-color 0.2s;
+}
+.zy-chips :is(a, button):hover {
+  background: #3d1d68;
+}
+.zy-chips .is-back {
+  border-color: #fff;
+  background: #fff;
+  color: var(--night);
+  font-weight: 600;
+}
+.zy-chips .is-back:hover {
+  background: var(--lilac);
+}
+
+/* The chat */
+.zy-chat {
+  /* Its sticky parts stay under the site header. */
+  position: relative;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: clamp(270px, 23vw, 420px) minmax(0, 1fr);
+  border-top: 1px solid #2a2d38;
+}
+.zy-side {
+  position: sticky;
+  top: var(--top);
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  height: calc(100svh - var(--top));
+  padding: clamp(16px, 3svh, 40px) clamp(14px, 1.6vw, 32px);
+  overflow-y: auto;
+  background: #15171e;
+}
+.zy-side nav > p {
+  padding: 0 12px 8px;
+  font-family: var(--serif);
+  font-size: clamp(22px, 1.9vw, 34px);
+  line-height: 1.2;
+}
+.zy-side li a {
+  display: block;
+  padding: clamp(6px, 1svh, 13px) 12px;
+  border-radius: 12px;
+  color: #9499a8;
+  font-size: clamp(16px, 1.15vw, 21px);
+  line-height: 1.3;
+  transition:
+    color 0.3s,
+    background-color 0.3s;
+}
+.zy-side li a[data-asked] {
+  color: #fff;
+}
+.zy-side li a:hover,
+.zy-side li a[aria-current] {
+  background: #2a1647;
+  color: #fff;
+}
+.zy-tone {
+  display: grid;
+  gap: 10px;
+  padding: 0 12px;
+}
+.zy-tone p {
+  color: var(--muted);
+  font-size: clamp(15px, 1.05vw, 19px);
+  line-height: 1.35;
+}
+.zy-tone div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border: 1px solid #6a6f80;
+  border-radius: 99px;
+}
+.zy-tone button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.zy-tone button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--ink);
+}
+
+.zy-thread {
+  min-width: 0;
+  padding: 0 var(--pad) 0 clamp(24px, 4vw, 80px);
+}
+.zy-exchange {
+  padding-top: clamp(56px, 7vw, 120px);
+  scroll-margin-top: calc(var(--top) - 24px);
+}
+.zy .zy-ask {
+  width: fit-content;
+  max-width: 86%;
+  margin-left: auto;
+  padding: 0.6em 1em;
+  border-radius: 1.1em 1.1em 4px;
+  background: linear-gradient(100deg, #3a0a8c, #7a0a86);
+  font-family: inherit;
+  font-size: clamp(19px, 1.7vw, 32px);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.zy-reply {
+  display: flex;
+  gap: 14px;
+  max-width: 41em;
+  margin-top: 22px;
+}
+.zy-say {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 0.85em 1.1em;
+  border: 1px solid #6a2a74;
+  border-radius: 4px 1.1em 1.1em;
+  background: #24072b;
+  font-size: clamp(18px, 1.65vw, 31px);
+  line-height: 1.42;
+}
+.zy-words {
+  display: grid;
+}
+.zy-words p {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+}
+.zy-words p[data-on="true"] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.3s;
+}
+.zy-typing {
+  position: absolute;
+  top: 1.5em;
+  left: 1.1em;
+  display: flex;
+  gap: 7px;
+  opacity: 0;
+}
+.zy-typing i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e59bff;
+}
+.zy-shows {
+  display: grid;
+  gap: clamp(20px, 2.4vw, 40px);
+  margin-top: clamp(20px, 2.4vw, 40px);
+}
+
+/* A question is sent, Zeyphr types, then the answer lands. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .zy[data-live] .zy-exchange:not(.is-in) :is(.zy-ask, .zy-reply, .zy-shows) {
+    opacity: 0;
+  }
+  html:not([data-motion="off"]) .zy[data-live] .is-in .zy-ask {
+    animation: zy-send 0.35s ease-out both;
+  }
+  html:not([data-motion="off"]) .zy[data-live] .is-in .zy-reply {
+    animation: zy-land 0.25s ease-out 0.35s both;
+  }
+  html:not([data-motion="off"]) .zy[data-live] .is-in .zy-typing {
+    animation: zy-type 0.85s 0.4s both;
+  }
+  html:not([data-motion="off"]) .zy[data-live] .is-in .zy-typing i {
+    animation: zy-dot 0.42s ease-in-out infinite alternate;
+  }
+  .zy-typing i:nth-child(2) {
+    animation-delay: 0.14s !important;
+  }
+  .zy-typing i:nth-child(3) {
+    animation-delay: 0.28s !important;
+  }
+  html:not([data-motion="off"]) .zy[data-live] .is-in :is(.zy-words, .zy-shows) {
+    animation: zy-land 0.4s ease-out 1.2s both;
+  }
+}
+@keyframes zy-send {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+@keyframes zy-land {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes zy-type {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes zy-dot {
+  to {
+    transform: translateY(-6px);
+  }
+}
+html[data-motion="off"] .zy *,
+html[data-motion="off"] .zy *:after {
+  transition: none;
+}
+
+/* Cards inside answers */
+.zy-card {
+  overflow: hidden;
+  border-radius: 24px;
+  background: #1b1e27;
+}
+.zy h3 {
+  font-size: clamp(26px, 2.5vw, 48px);
+}
+.zy-nour {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  background: linear-gradient(#300032, #1d0140);
+}
+.zy-nour img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.zy-nour > div {
+  align-self: center;
+  padding: clamp(20px, 2.6vw, 48px);
+}
+.zy-nour dl {
+  margin-top: 0.8em;
+}
+.zy-nour dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0.5em 0;
+  border-top: 1px solid #ffffff24;
+  font-size: clamp(16px, 1.3vw, 24px);
+  line-height: 1.35;
+}
+.zy-nour dt {
+  color: #c9b6d8;
+}
+.zy-nour dd {
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Four rings into one */
+.zy-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.zy-join {
+  --apart: 1;
+  height: 250svh;
+}
+.zy-join-stage {
+  container-type: inline-size;
+  position: sticky;
+  top: calc(var(--top) + 16px);
+  height: calc(100svh - var(--top) - 16px - var(--composer));
+  min-height: 340px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--lilac);
+  color: #1e0b3a;
+}
+.zy-app {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100%);
+  transform: translate(-50%, -50%);
+  font-size: clamp(16px, 1.4vw, 26px);
+  font-weight: 600;
+  opacity: var(--apart);
+}
+.zy-lines p {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(44%, 13em);
+  transform: translate(-50%, -50%);
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.7vw, 54px);
+  line-height: 1.12;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.zy-lines p:last-child {
+  width: 7em;
+}
+.zy-lines p[data-on="true"] {
+  opacity: 1;
+}
+
+/* Comic strips */
+.zy-strip {
+  --slant: 44px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  height: clamp(280px, 27vw, 560px);
+  margin-bottom: 10px;
+}
+.zy-strip .is-right {
+  margin-left: calc(12px - var(--slant));
+}
+.is-voice {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+.is-voice img {
+  object-position: 50% 42%;
+}
+.zy-stat {
+  display: grid;
+  align-content: center;
+  height: 100%;
+  padding: 0 1em 0 calc(var(--slant) + 0.8em);
+  font-size: clamp(19px, 1.8vw, 36px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.zy-stat strong {
+  font-family: var(--serif);
+  font-size: 3.3em;
+  font-weight: 400;
+  line-height: 1.05;
+}
+.zy-voice {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) auto;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 40px);
+  padding: clamp(16px, 2vw, 36px) clamp(20px, 3vw, 56px) clamp(16px, 2vw, 36px) 0;
+  border-radius: 24px;
+  background: linear-gradient(200deg, #59025d, #230457 60%);
+}
+.zy-voice .zy-ring {
+  position: static;
+  height: clamp(220px, 21vw, 440px);
+}
+.zy-voice p {
+  font-size: clamp(22px, 2.2vw, 42px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.zy-voice p span {
+  opacity: 0.18;
+  transition: opacity 0.2s;
+}
+.zy-voice p span[data-on="true"] {
+  opacity: 1;
+}
+.zy-voice button {
+  display: grid;
+  place-items: center;
+  width: clamp(64px, 5.4vw, 96px);
+  aspect-ratio: 1;
+  border: 1px solid #ff7dff;
+  border-radius: 50%;
+  background: linear-gradient(#8f0a9b, #5b05bd);
+  color: #fff;
+  cursor: pointer;
+  transition: box-shadow 0.3s;
+}
+.zy-voice button:hover,
+.zy-voice button[data-on="true"] {
+  box-shadow: 0 0 0 9px #ff7dff33;
+}
+.zy-voice svg {
+  width: 44%;
+}
+.zy-prompt {
+  max-width: 34em;
+  margin-left: auto;
+  padding: 0.8em 1.1em;
+  border-radius: 1.1em 1.1em 4px;
+  background: linear-gradient(100deg, #3a0a8c, #7a0a86);
+}
+.is-draw {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  height: clamp(300px, 31vw, 640px);
+}
+.is-draw .is-left img {
+  object-position: 40% 20%;
+}
+.is-memory {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  height: clamp(320px, 33vw, 680px);
+}
+.is-memory .is-left img {
+  object-position: 50% 12%;
+}
+.is-memory .is-right .zy-panel-art {
+  background: #5b1fc4;
+}
+.zy-phone {
+  position: relative;
+  overflow: hidden;
+  border: 7px solid #050507;
+  border-radius: 34px;
+  outline: 1.5px solid #6b6675;
+  background: #111;
+}
+.zy-phone img {
+  width: 100%;
+  height: auto;
+}
+.is-memory .zy-phone {
+  width: 58%;
+  margin: 7% auto 0;
+}
+
+/* Sprint */
+.zy-sprint {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 56px);
+  padding: clamp(22px, 2.8vw, 52px);
+}
+.zy-loop {
+  width: 100%;
+}
+.zy-sprint ol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(16px, 1.8vw, 32px) clamp(20px, 2.2vw, 40px);
+  counter-reset: step;
+}
+.zy-sprint li {
+  counter-increment: step;
+}
+.zy .zy-sprint h3 {
+  font-size: clamp(21px, 1.7vw, 32px);
+}
+.zy-sprint h3:before {
+  content: counter(step) ". ";
+}
+.zy-sprint li p {
+  margin-top: 0.35em;
+  color: var(--muted);
+  font-size: clamp(16px, 1.2vw, 22px);
+  line-height: 1.4;
+}
+
+/* Dark and light */
+.zy-look {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+}
+.zy-lights {
+  display: grid;
+  justify-items: center;
+  height: clamp(400px, 39vw, 800px);
+  padding-top: clamp(22px, 2.6vw, 48px);
+  overflow: hidden;
+  background: linear-gradient(90deg, #e3d0ff var(--cut), #300367 var(--cut));
+}
+.zy-lights .zy-phone {
+  width: 66%;
+  height: max-content;
+}
+.zy-lights .zy-lit {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+}
+.zy-lights i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--cut);
+  width: 4px;
+  margin-left: -2px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #30036766;
+}
+.zy-lights i:after {
+  content: "‹ ›";
+  position: absolute;
+  top: 36%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--night);
+  box-shadow: 0 2px 12px #0006;
+  font-size: 22px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+.zy-lights input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.zy-lights .zy-phone:focus-within {
+  outline: 3px solid #d79bff;
+}
+.zy-kit {
+  display: grid;
+  align-content: center;
+  gap: clamp(18px, 2vw, 36px);
+  padding: clamp(22px, 2.8vw, 56px);
+}
+.zy-serif {
+  font-family: var(--serif);
+  font-size: clamp(36px, 3.7vw, 76px);
+  line-height: 1.05;
+}
+.zy-sans {
+  font-size: clamp(20px, 1.7vw, 32px);
+  line-height: 1.35;
+}
+.zy-kit ul {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  color: var(--muted);
+  font-size: clamp(12px, 0.95vw, 17px);
+}
+.zy-kit i {
+  display: block;
+  height: clamp(54px, 5.4vw, 110px);
+  margin-bottom: 6px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px #ffffff2e;
+}
+.zy-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+}
+.zy-plan ul {
+  display: grid;
+  gap: clamp(18px, 2.2vw, 40px);
+  padding: clamp(22px, 2.8vw, 56px);
+}
+.zy-plan p {
+  margin-top: 0.25em;
+  color: var(--muted);
+}
+.zy-plan img {
+  width: 100%;
+  height: auto;
+}
+
+/* The chat box: always ready with the next question */
+.zy-composer {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  height: var(--composer);
+  margin-top: clamp(40px, 5vw, 80px);
+  pointer-events: none;
+}
+.zy-composer form {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 6px 7px 6px 0;
+  border: 1px solid #8b4bd8;
+  border-radius: 30px;
+  background: #1c1230;
+  box-shadow: 0 6px 22px #0f1116b3;
+  pointer-events: auto;
+}
+.zy-composer form:focus-within {
+  border-color: #d79bff;
+  box-shadow: 0 0 0 2px #d79bff;
+}
+.zy-composer input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 12px 0 22px;
+  border: 0;
+  border-radius: 23px;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: clamp(17px, 1.35vw, 24px);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+.zy-composer input::placeholder {
+  color: #d6c9ec;
+  opacity: 1;
+}
+.zy-send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(#8f0a9b, #5b05bd);
+  color: #fff;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+.zy-send:hover {
+  filter: brightness(1.3);
+}
+.zy-send svg {
+  width: 22px;
+}
+.zy-pop {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  left: 0;
+  padding: 16px;
+  border: 1px solid #6a2a74;
+  border-radius: 22px;
+  background: #1c1230;
+  box-shadow: 0 12px 40px #000a;
+}
+.zy-pop[hidden] {
+  display: none;
+}
+.zy-pop p:not(:empty) {
+  margin-bottom: 14px;
+  padding: 0 4px;
+}
+.zy-pop p a {
+  margin-left: 0.5em;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Goodbye */
+.zy-end {
+  position: relative;
+  border-top: 1px solid #2a2d38;
+}
+.zy-end > img {
+  width: 100%;
+  height: clamp(480px, calc(100svh - var(--top)), 1100px);
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.zy-end > div {
+  position: absolute;
+  top: 50%;
+  left: var(--pad);
+  display: grid;
+  justify-items: start;
+  gap: clamp(12px, 1.4vw, 26px);
+  width: 33%;
+  transform: translateY(-50%);
+}
+.zy-end h2 {
+  font-family: var(--serif);
+  font-size: clamp(48px, 4.7vw, 104px);
+  font-weight: 400;
+  line-height: 1;
+}
+.zy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+  font-family: var(--font-inter, Inter), Arial, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zy * {
+    transition: none;
+  }
+  .zy-join {
+    height: auto;
+  }
+}
+html[data-motion="off"] .zy-join {
+  height: auto;
+}
+
+/* The same width at which the rings change places in zeyphr-ring.tsx. */
+@container (max-width: 599.98px) {
+  .zy-app {
+    left: calc(var(--px) * 100%);
+    top: calc(var(--py) * 100%);
+  }
+}
+
+@media (max-width: 900px) {
+  .zy {
+    --top: 64px;
+    --tone: 60px;
+    --composer: 80px;
+  }
+  .zy-hero {
+    display: block;
+    min-height: 0;
+    padding: 24px 0 0;
+  }
+  .zy-hero-copy {
+    width: auto;
+    padding: 0 var(--pad);
+    gap: 16px;
+  }
+  .zy h1 {
+    font-size: clamp(38px, 10.6vw, 76px);
+  }
+  .zy-hero-panel {
+    position: relative;
+    width: auto;
+    margin-top: 84px;
+  }
+  .zy-hero-panel .zy-panel {
+    --cut: polygon(0 7%, 100% 0, 100% 100%, 0 100%);
+    height: 96vw;
+    max-height: 760px;
+  }
+  .zy-hero-panel .zy-panel-frame {
+    padding: 7px 0 0;
+  }
+  .zy-hero-panel .zy-bubble {
+    top: -54px;
+    left: var(--pad);
+    width: 9em;
+  }
+
+  /* The chat list folds away; the tone switch stays in reach. */
+  .zy-chat {
+    display: block;
+  }
+  .zy-side {
+    z-index: 4;
+    height: var(--tone);
+    padding: 6px var(--pad);
+    overflow: visible;
+    background: var(--ink);
+  }
+  .zy-side nav {
+    display: none;
+  }
+  .zy-tone {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 0;
+  }
+  .zy-tone p {
+    font-size: clamp(13px, 3.6vw, 17px);
+    line-height: 1.25;
+  }
+  .zy-tone div {
+    flex: none;
+  }
+  .zy-tone button {
+    min-height: 42px;
+    padding: 0 12px;
+    font-size: 15px;
+  }
+  .zy-thread {
+    padding: 0 var(--pad);
+  }
+  .zy-exchange {
+    scroll-margin-top: calc(var(--top) + 24px);
+  }
+  .zy-reply {
+    gap: 10px;
+  }
+  .zy-reply .zy-bot {
+    width: 38px;
+  }
+  .zy-nour {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .zy-nour img {
+    height: 62vw;
+    max-height: 420px;
+    object-position: 50% 0;
+  }
+  .zy-join-stage {
+    top: calc(var(--top) + var(--tone));
+    height: calc(100svh - var(--top) - var(--tone) - var(--composer));
+  }
+
+  /* Panels stack, with the slant along the bottom instead of the side. */
+  .zy-strip {
+    --slant: 26px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    height: auto;
+  }
+  .zy-strip .is-left {
+    --cut: polygon(0 0, 100% 0, 100% calc(100% - var(--slant)), 0 100%);
+    height: 78vw;
+    max-height: 560px;
+  }
+  .zy-strip .is-right {
+    --cut: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
+    margin: calc(12px - var(--slant)) 0 0;
+    height: 72vw;
+    max-height: 520px;
+  }
+  .zy-strip .is-left figcaption {
+    top: -8px;
+    bottom: auto;
+  }
+  .is-voice .is-right {
+    height: 190px;
+  }
+  .zy-stat {
+    padding: var(--slant) 24px 0;
+  }
+  .is-memory .is-right {
+    height: 96vw;
+    max-height: 700px;
+  }
+  .is-memory .zy-phone {
+    margin-top: 48px;
+  }
+  .zy-voice {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: 20px 22px 26px;
+    text-align: center;
+  }
+  .zy-voice .zy-ring {
+    height: 74vw;
+    max-height: 420px;
+  }
+  .zy-sprint,
+  .zy-plan,
+  .zy-look {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .zy-loop {
+    max-width: 380px;
+    margin: 0 auto;
+  }
+  .zy-lights {
+    height: 118vw;
+    max-height: 760px;
+  }
+  .zy-lights .zy-phone {
+    max-width: 400px;
+  }
+  .zy-end > img {
+    height: 118vw;
+    max-height: 820px;
+  }
+  .zy-end > div {
+    position: static;
+    width: auto;
+    padding: 34px var(--pad) 72px;
+    transform: none;
+  }
+  .zy-links {
+    width: 100%;
+  }
+  .zy-links .button {
+    flex: 1 1 280px;
+  }
+}
+@media (max-width: 599px) {
+  .zy-lines p {
+    width: 84%;
+    font-size: clamp(25px, 7.4vw, 34px);
+  }
+  .zy-lines p:last-child {
+    width: 5.6em;
+    font-size: 23px;
+  }
+}

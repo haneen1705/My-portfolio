@@ -72,7 +72,7 @@ export const featuredProjects: FeaturedProject[] = [
     width: 1200,
     height: 900,
     alt: "Three Zeyphr app screens on phones",
-    href: "https://www.behance.net/gallery/248932397/Zeyphr-UIUX-Personalized-AI-Assistant-Mobile-App",
+    href: "/work/zeyphr",
   },
   {
     slug: "zad",

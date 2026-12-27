@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { chapters, commerzaBehance, findings, orders, statuses } from "@/data/commerza";
-import { featuredProjects, projectLink } from "@/data/featured-projects";
+import { featuredProjects } from "@/data/featured-projects";
 import "./commerza-journey.css";
 
 /*
@@ -300,10 +301,9 @@ export function CommerzaJourney() {
           does.
         </p>
         <div className="cz-links">
-          <a className="button" {...projectLink(next)}>
-            Next journey: {next.title} <span aria-hidden="true">↗</span>
-            <span className="visually-hidden"> (opens in a new tab)</span>
-          </a>
+          <Link className="button" href={next.href}>
+            Next journey: {next.title} <span aria-hidden="true">→</span>
+          </Link>
           <a className="button button-secondary" href={commerzaBehance} target="_blank" rel="noreferrer">
             See every board on Behance <span aria-hidden="true">↗</span>
             <span className="visually-hidden"> (opens in a new tab)</span>
