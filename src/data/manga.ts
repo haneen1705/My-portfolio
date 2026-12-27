@@ -54,6 +54,22 @@ export type Effect = {
   tall: { x: number; y: number };
 };
 
+/** Sound effects, one file each in public/assets/manga/sound/. */
+export const MANGA_EFFECTS = [
+  "peek",
+  "slam",
+  "pop",
+  "yowl1",
+  "yowl2",
+  "yowl3",
+  "shing",
+  "brawl",
+  "bonk",
+  "piano",
+  "meow",
+] as const;
+export type MangaEffect = (typeof MANGA_EFFECTS)[number];
+
 /** What appears together, then how long it stays before the next beat (ms). */
 export type Beat = {
   panel?: number;
@@ -61,6 +77,9 @@ export type Beat = {
   effect?: number;
   hide?: number;
   shake?: boolean;
+  sound?: MangaEffect[];
+  /** Starts a part of the music, or cuts it dead. */
+  music?: "sneak" | "soft" | "stop";
   hold?: number;
 };
 
@@ -125,10 +144,10 @@ export const mangaScenes: Scene[] = [
       },
     ],
     beats: [
-      { panel: 0 },
-      { bubble: 0, hold: 1500 },
-      { panel: 1 },
-      { bubble: 1, hold: 1300 },
+      { panel: 0, music: "sneak", sound: ["slam"] },
+      { bubble: 0, sound: ["pop"], hold: 1500 },
+      { panel: 1, sound: ["slam"] },
+      { bubble: 1, sound: ["pop"], hold: 1300 },
     ],
   },
   {
@@ -185,11 +204,11 @@ export const mangaScenes: Scene[] = [
       },
     ],
     beats: [
-      { panel: 0 },
-      { bubble: 0, hold: 1900 },
-      { panel: 1 },
-      { bubble: 1, hold: 1900 },
-      { bubble: 2, hold: 1600 },
+      { panel: 0, sound: ["slam"] },
+      { bubble: 0, sound: ["pop"], hold: 1900 },
+      { panel: 1, sound: ["slam"] },
+      { bubble: 1, sound: ["pop"], hold: 1900 },
+      { bubble: 2, sound: ["pop"], hold: 1600 },
     ],
   },
   {
@@ -262,12 +281,12 @@ export const mangaScenes: Scene[] = [
       },
     ],
     beats: [
-      { panel: 0 },
-      { bubble: 0, shake: true, hold: 1500 },
-      { panel: 1 },
-      { bubble: 1, shake: true, hold: 1600 },
-      { hide: 0, bubble: 2, hold: 900 },
-      { hide: 1, bubble: 3, shake: true, hold: 1700 },
+      { panel: 0, sound: ["slam"] },
+      { bubble: 0, shake: true, sound: ["yowl1"], hold: 1500 },
+      { panel: 1, sound: ["slam"] },
+      { bubble: 1, shake: true, sound: ["shing"], hold: 1600 },
+      { hide: 0, bubble: 2, sound: ["yowl2"], hold: 900 },
+      { hide: 1, bubble: 3, shake: true, sound: ["shing"], hold: 1700 },
     ],
   },
   {
@@ -287,10 +306,10 @@ export const mangaScenes: Scene[] = [
       {
         text: "Mrrrow!!",
         color: "lime",
-        size: 5,
+        size: 4.6,
         turn: -10,
         wide: { x: 19, y: 50 },
-        tall: { x: 44, y: 15 },
+        tall: { x: 40, y: 15 },
       },
       {
         text: "Bonk",
@@ -310,9 +329,16 @@ export const mangaScenes: Scene[] = [
       },
     ],
     beats: [
-      { panel: 0, effect: 0, shake: true, hold: 800 },
-      { effect: 1, hold: 750 },
-      { effect: 2, shake: true, hold: 1300 },
+      {
+        panel: 0,
+        effect: 0,
+        shake: true,
+        music: "stop",
+        sound: ["yowl3", "brawl"],
+        hold: 800,
+      },
+      { effect: 1, sound: ["bonk"], hold: 750 },
+      { effect: 2, shake: true, sound: ["shing"], hold: 1300 },
     ],
   },
   {
@@ -338,7 +364,7 @@ export const mangaScenes: Scene[] = [
         who: "Cat",
         text: "You know we’re the *same person,* right?",
         wide: { x: 25, y: 24, w: 330, to: [39, 52] },
-        tall: { x: 32, y: 14, w: 60, to: [8, 60] },
+        tall: { x: 30, y: 14, w: 42, to: [8, 60] },
       },
       {
         who: "Haneen",
@@ -348,9 +374,9 @@ export const mangaScenes: Scene[] = [
       },
     ],
     beats: [
-      { panel: 0, hold: 1100 },
-      { bubble: 0, hold: 2100 },
-      { bubble: 1, hold: 1700 },
+      { panel: 0, music: "soft", hold: 1100 },
+      { bubble: 0, sound: ["pop"], hold: 2100 },
+      { bubble: 1, sound: ["piano"], hold: 1700 },
     ],
   },
   {
@@ -381,8 +407,8 @@ export const mangaScenes: Scene[] = [
       {
         who: "Haneen",
         text: "So… hi. Want to make something together?",
-        wide: { x: 77.5, y: 20, w: 300, to: [64, 40] },
-        tall: { x: 40, y: 14, w: 62, to: [62, 38] },
+        wide: { x: 75.5, y: 20, w: 300, to: [64, 40] },
+        tall: { x: 34, y: 14, w: 46, to: [62, 38] },
       },
       {
         who: "Cat",
@@ -392,9 +418,9 @@ export const mangaScenes: Scene[] = [
       },
     ],
     beats: [
-      { panel: 0, hold: 500 },
-      { bubble: 0, hold: 1700 },
-      { bubble: 1, hold: 900 },
+      { panel: 0, sound: ["slam"], hold: 500 },
+      { bubble: 0, sound: ["pop"], hold: 1700 },
+      { bubble: 1, sound: ["meow"], hold: 900 },
     ],
   },
 ];

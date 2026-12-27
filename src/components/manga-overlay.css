@@ -344,7 +344,8 @@
 }
 
 /* ---------- Controls ---------- */
-.manga-close {
+.manga-close,
+.manga-speaker {
   position: absolute;
   z-index: 9;
   right: 24px;
@@ -358,11 +359,22 @@
   border-radius: 50%;
   background: #fff;
 }
-.manga-close path {
+.manga-close path,
+.manga-speaker path {
   fill: none;
   stroke: var(--ink);
   stroke-width: 3.5;
   stroke-linecap: round;
+}
+.manga-speaker {
+  top: 82px;
+}
+.manga-speaker path {
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.manga-speaker .is-solid {
+  fill: var(--ink);
 }
 .manga :is(a, button):focus-visible {
   outline: 3px solid var(--ink);
@@ -428,9 +440,13 @@
     bottom: 11%;
     height: 11%;
   }
-  .manga-close {
+  .manga-close,
+  .manga-speaker {
     right: 16px;
     top: 16px;
+  }
+  .manga-speaker {
+    top: 72px;
   }
   .manga-hint {
     left: 16px;

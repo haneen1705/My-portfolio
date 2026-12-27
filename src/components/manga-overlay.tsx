@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import localFont from "next/font/local";
 import { mangaScenes, type Bubble, type Panel } from "@/data/manga";
 import { site } from "@/data/site";
+import { MangaSound } from "./manga-sound";
 import type { MangaOverlayProps } from "./manga-timer";
 import "./manga-overlay.css";
 
@@ -301,6 +302,8 @@ export function MangaOverlay({ isBusy, onOpen, onDone }: MangaOverlayProps) {
   // Set by the effect; the buttons below call through it.
   const closeRef = useRef<() => void>(() => {});
   const stepRef = useRef<() => void>(() => {});
+  const soundRef = useRef<MangaSound | null>(null);
+  const [muted, setMuted] = useState(false);
 
   useEffect(() => {
     const dialog = dialogRef.current!;
@@ -318,6 +321,7 @@ export function MangaOverlay({ isBusy, onOpen, onDone }: MangaOverlayProps) {
       effects: all(".manga-effect", element),
     }));
 
+    const sound = (soundRef.current = new MangaSound());
     let cancelled = false;
     let playing = false;
     let timer = 0;
@@ -431,6 +435,8 @@ export function MangaOverlay({ isBusy, onOpen, onDone }: MangaOverlayProps) {
         const { who, text } = data.bubbles![now.bubble];
         linesRef.current!.textContent = `${who}: ${text.replaceAll("*", "")}`;
       }
+      now.sound?.forEach((name) => sound.play(name));
+      if (now.music) sound.music(now.music);
       if (now.shake) {
         stage.classList.remove("is-shaking");
         void stage.offsetWidth; // restart the animation
@@ -466,8 +472,14 @@ export function MangaOverlay({ isBusy, onOpen, onDone }: MangaOverlayProps) {
       if (!playing) return;
       playing = false;
       page.classList.remove("is-up");
+      sound.fadeOut();
       after(isCalm() ? 0 : LEAVE_TIME, () => dialog.close());
     }
+
+    // Silent while the tab is in the background.
+    const onVisibility = () => sound.hush(document.hidden);
+    // Browsers may hold the sound back until the first tap or key press.
+    const onGesture = () => sound.wake();
 
     function onKeyDown(event: KeyboardEvent) {
       const onControl = (event.target as Element).closest("a, button");
@@ -497,11 +509,15 @@ export function MangaOverlay({ isBusy, onOpen, onDone }: MangaOverlayProps) {
     dialog.addEventListener("close", onDone);
     dialog.addEventListener("keydown", onKeyDown);
     dialog.addEventListener("wheel", onWheel, { passive: false });
+    dialog.addEventListener("pointerdown", onGesture);
+    dialog.addEventListener("keydown", onGesture);
+    document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("resize", layout);
 
     const pictures = [peek, ...dialog.querySelectorAll("img")];
     const fonts = getComputedStyle(dialog);
     Promise.all([
+      sound.load(),
       ...pictures.map((picture) => picture.decode()),
       // Bubbles are measured, so wait for the lettering. If a font fails, the
       // fallback face is fine.
@@ -518,6 +534,7 @@ export function MangaOverlay({ isBusy, onOpen, onDone }: MangaOverlayProps) {
         if (cancelled) return;
         if (isCalm()) return open();
         peek.classList.add("is-up");
+        sound.play("peek");
         after(PEEK_TIME, () => {
           peek.classList.remove("is-up");
           after(220, open);
@@ -536,7 +553,11 @@ export function MangaOverlay({ isBusy, onOpen, onDone }: MangaOverlayProps) {
       dialog.removeEventListener("close", onDone);
       dialog.removeEventListener("keydown", onKeyDown);
       dialog.removeEventListener("wheel", onWheel);
+      dialog.removeEventListener("pointerdown", onGesture);
+      dialog.removeEventListener("keydown", onGesture);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", layout);
+      sound.close();
       peek.classList.remove("is-up");
       dialog.close();
     };
@@ -604,6 +625,28 @@ export function MangaOverlay({ isBusy, onOpen, onDone }: MangaOverlayProps) {
           >
             <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
               <path d="M2 2l14 14M16 2L2 16" />
+            </svg>
+          </button>
+          <button
+            className="manga-speaker"
+            type="button"
+            aria-label="Sound"
+            aria-pressed={!muted}
+            onClick={(event) => {
+              event.stopPropagation();
+              soundRef.current?.mute(!muted);
+              setMuted(!muted);
+            }}
+          >
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path className="is-solid" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+              <path
+                d={
+                  muted
+                    ? "M16 9.5l5 5M21 9.5l-5 5"
+                    : "M15.5 9.2q1.8 2.8 0 5.6M18.3 6.8q3.6 5.2 0 10.4"
+                }
+              />
             </svg>
           </button>
           <div
