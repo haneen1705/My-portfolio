@@ -23,6 +23,7 @@ export const TESTIMONIALS: Testimonial[] = [
     name: "Musaab Ameen",
     title: "Owner and CEO of ORPEAKS · Co-founder - Executive manager at Barsbay IO",
     relation: "Worked with Haneen · Dec 2026",
+    link: "https://musaabgaafar.com/",
     quote: [
       "We’ve had the pleasure of working with Haneen, and we’ve been genuinely impressed by the quality of her work. As a UI/UX designer, she is highly creative and consistently delivers excellent work.",
     ],
