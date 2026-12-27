@@ -41,6 +41,7 @@ export const TESTIMONIALS: Testimonial[] = [
     name: "Eng. Mohamed Kamar",
     title: "UI/UX & Product Design Educator · Design Systems Specialist",
     relation: "Haneen’s mentor · May 2025",
+    link: "https://www.linkedin.com/in/engmohamedkamar/",
     quote: [
       "What stood out most was her attention to detail, openness to feedback, and the way she translated user needs into clean and effective interfaces. She’s a fast learner, a team player, and someone I believe will make a valuable contribution to any team she joins.",
     ],
@@ -49,6 +50,7 @@ export const TESTIMONIALS: Testimonial[] = [
     name: "Sara Wagdy",
     title: "Field Force Trainer · Learning & Development Specialist",
     relation: "Haneen’s mentor · Apr 2025",
+    link: "https://www.linkedin.com/in/sarawagdy/",
     quote: [
       "I had the pleasure of mentoring Haneen during the Soft Skills track of the Digital Egypt Pioneers Initiative, and she was truly one of the standout participants in the group.",
     ],
