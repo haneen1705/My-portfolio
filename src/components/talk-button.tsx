@@ -26,7 +26,7 @@ export function TalkButton() {
     observer.observe(hero);
 
     // On small screens the circle would sit on the contact form's fields, so
-    // it steps aside there (contact-form.css). That section has WhatsApp too.
+    // it steps aside there (contact-form.css). The footer has WhatsApp too.
     const contact = document.querySelector(".contact-section");
     const contactObserver = new IntersectionObserver(([entry]) => {
       setAtContact(entry.isIntersecting);
