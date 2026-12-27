@@ -1,0 +1,310 @@
+/* "From first call to final design": stacked folder sheets. Own file, apart
+   from globals.css. */
+.process {
+  --tabs: 56px;
+  /* Extra scroll each sheet stays put for before the next one arrives. */
+  --hold: 35svh;
+}
+.process-head {
+  display: grid;
+  gap: 18px;
+  padding: 120px 6.944vw 72px;
+  font:
+    clamp(40px, 6vw, 92px) / 1 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.02em;
+  max-width: calc(13ch + 13.888vw);
+}
+.sheets {
+  position: relative;
+  timeline-scope: --sheet-1, --sheet-2, --sheet-3, --sheet-4, --sheet-5,
+    --sheet-6, --sheet-7;
+}
+.sheet-stop {
+  position: absolute;
+  top: calc((100svh + var(--hold)) * var(--i));
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+.sheet-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The strip beside a tab is see-through, so earlier tabs show and stay
+   clickable behind it. */
+.sheet {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: var(--tabs) minmax(0, 1fr);
+  height: 100svh;
+  pointer-events: none;
+  view-timeline-name: var(--own);
+}
+/* On top, not below: a bottom margin would push the stack loose at the end. */
+.sheet + .sheet {
+  margin-top: var(--hold);
+}
+.sheet-tabs {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  padding: 0 6.944vw;
+}
+.sheet-tab {
+  position: relative;
+  grid-column: var(--col);
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px 14px 0 0;
+  background: var(--sheet-bg);
+  color: var(--sheet-fg);
+  font-size: 16px;
+  font-weight: 500;
+  pointer-events: auto;
+}
+.sheet-tab:hover {
+  height: 52px;
+}
+.sheet-tab:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -6px;
+}
+/* Curved feet where the tab meets the sheet. */
+.sheet-tab::before,
+.sheet-tab::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+}
+.sheet-tab::before {
+  right: 100%;
+  background: radial-gradient(
+    circle at 0 0,
+    transparent 11.5px,
+    var(--sheet-bg) 12px
+  );
+}
+.sheet-tab::after {
+  left: 100%;
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent 11.5px,
+    var(--sheet-bg) 12px
+  );
+}
+.sheet-tab-number,
+.sheet-name {
+  display: none;
+}
+.sheet-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  overflow: hidden;
+  border-radius: 28px 28px 0 0;
+  background: var(--sheet-bg);
+  color: var(--sheet-fg);
+  pointer-events: auto;
+}
+/* Shade that deepens as the next sheet covers this one. */
+.sheet-body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0b0b0a;
+  opacity: 0;
+  pointer-events: none;
+}
+.sheet-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 56px 40px 56px 6.944vw;
+}
+.sheet-words {
+  display: grid;
+  gap: 26px;
+  max-width: 500px;
+  font-size: 20px;
+  line-height: 1.5;
+}
+.sheet-words > p {
+  text-wrap: pretty;
+}
+.sheet h3 {
+  font:
+    clamp(48px, 5.4vw, 84px) / 1 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.sheet .button {
+  justify-self: start;
+}
+.sheet .button:focus-visible {
+  outline-color: var(--sheet-fg);
+}
+.sheet dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 500px;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.sheet dt {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.sheet dd {
+  margin: 0;
+}
+.sheet figure {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+}
+.sheet figure img {
+  object-fit: cover;
+}
+.sheet figcaption {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: #191918;
+  color: #fff;
+  font-size: 14px;
+}
+
+/* The picture settles as its sheet slides in, and the covered sheet darkens.
+   Browsers without scroll timelines simply skip this. */
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="off"]) .sheet figure img {
+      animation: sheet-settle linear both;
+      animation-timeline: var(--own);
+      animation-range: entry 0% entry 100%;
+    }
+    html:not([data-motion="off"]) .sheet:not(:last-child) .sheet-body::after {
+      animation: sheet-shade linear both;
+      animation-timeline: var(--next);
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes sheet-settle {
+  from {
+    transform: scale(1.18);
+  }
+}
+@keyframes sheet-shade {
+  to {
+    opacity: 0.55;
+  }
+}
+
+/* The sheets use the whole screen: the fixed header steps aside, unless
+   someone is in it with the keyboard. */
+.header {
+  transition: opacity 0.25s;
+}
+body.on-sheets .header:not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
+}
+body.on-sheets .header:not(:focus-within) * {
+  pointer-events: none;
+}
+/* A dark disc behind the floating Let's Talk ring, so its white and lime
+   lettering stays readable over the light sheets. */
+.talk::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -4px;
+  border-radius: 50%;
+  background: var(--background);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+body.on-sheets .talk::before {
+  opacity: 1;
+}
+
+/* Phones and upright tablets: words on top, picture below. */
+@media (max-width: 800px), (max-width: 1100px) and (orientation: portrait) {
+  .process {
+    --tabs: 50px;
+    --hold: 25svh;
+  }
+  .process-head {
+    gap: 12px;
+    padding: 56px 20px 36px;
+  }
+  .process-head .section-label {
+    font-size: 19px;
+  }
+  .sheet-tabs {
+    padding: 0 18px;
+  }
+  .sheet-tab {
+    height: 44px;
+    border-radius: 11px 11px 0 0;
+  }
+  .sheet-tab:hover {
+    height: 48px;
+  }
+  .sheet-tab-name {
+    display: none;
+  }
+  .sheet-tab-number,
+  .sheet-name {
+    display: block;
+  }
+  .sheet-body {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    border-radius: 20px 20px 0 0;
+  }
+  .sheet-copy {
+    justify-content: start;
+    gap: 18px;
+    padding: 26px 20px 22px;
+  }
+  .sheet-words {
+    gap: 10px;
+    font-size: 16px;
+    line-height: 1.42;
+  }
+  .sheet-name {
+    font-size: 15px;
+  }
+  .sheet h3 {
+    font-size: clamp(36px, 6vw, 60px);
+  }
+  .sheet dl {
+    gap: 16px;
+    font-size: 15px;
+  }
+  .sheet dt {
+    margin-bottom: 2px;
+  }
+  .sheet figcaption {
+    left: 20px;
+    bottom: 20px;
+    padding: 8px 12px;
+  }
+  .sheet .button {
+    min-height: 48px;
+    margin-top: 4px;
+    font-size: 16px;
+  }
+}
