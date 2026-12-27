@@ -118,6 +118,86 @@ function Detail({ item }: { item: ZadItem }) {
   }
 }
 
+/** The van sets off once the street is on screen and puts up a sign at each stop. */
+function Delivery() {
+  const street = useRef<HTMLDivElement>(null);
+  // null: parked, every sign up (no script, or no motion wanted).
+  const [at, setAt] = useState<number | null>(null);
+  const [driving, setDriving] = useState(false);
+  const last = stops.length - 1;
+
+  useEffect(() => {
+    if (motionOff()) return;
+    setAt(-1);
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        if (motionOff()) setAt(null);
+        else setDriving(true);
+      },
+      { threshold: 0.6 },
+    );
+    seen.observe(street.current!);
+    return () => seen.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!driving || at === null) return;
+    // The first leg starts at once, then a short wait at every stop.
+    const timer = setTimeout(
+      () => (at < last ? setAt(at + 1) : setDriving(false)),
+      at < 0 ? 250 : 1350,
+    );
+    return () => clearTimeout(timer);
+  }, [driving, at, last]);
+
+  const again = () => {
+    if (motionOff()) return;
+    setAt(-1);
+    setDriving(true);
+  };
+
+  return (
+    <section className="zd-delivery" aria-labelledby="zd-delivery-title">
+      <div className="zd-street" ref={street}>
+        <img className="zd-city" src={src("x-street")} alt="" loading="lazy" />
+        <header>
+          <h2 id="zd-delivery-title">Your order is on its way</h2>
+          <p>It left on 29 October 2025, with six stops to make.</p>
+        </header>
+        <ol>
+          {stops.map((s, i) => (
+            <li key={s.title} data-up={at === null || i <= at}>
+              <div>
+                <h3>{s.title}</h3>
+                <p className="zd-when">{s.when}</p>
+                <p className="zd-what">{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div
+          className="zd-van"
+          aria-hidden="true"
+          data-away={at === -1 || undefined}
+          data-driving={driving || undefined}
+          style={{ "--n": at === null ? last : Math.max(0, at) } as CSSProperties}
+        >
+          {/* A new key per stop restarts the bumpy ride. */}
+          <div key={at}>
+            <img src={src("x-van")} alt="" />
+            <img src={src("logo-white")} alt="" />
+          </div>
+        </div>
+        <button type="button" className="zd-btn zd-again" onClick={again} data-ready={at === last && !driving}>
+          Drive again
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export function ZadWalk() {
   const [cart, setCart] = useState<string[]>([]);
   const [open, setOpen] = useState<string | null>(null);
@@ -130,18 +210,16 @@ export function ZadWalk() {
   const walk = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const checkout = useRef<HTMLElement>(null);
-  const delivery = useRef<HTMLElement>(null);
   const panel = useRef<HTMLElement>(null);
   const sound = useRef<StoreSound | null>(null);
   const picked = useRef<{ id: string; cam: number; until: number } | null>(null);
 
-  // One loop moves the camera, the van and the loudness of the store.
+  // One loop moves the camera and the loudness of the store.
   useEffect(() => {
     const store = (sound.current = new StoreSound());
     const el = stage.current!;
     const tiles = [...el.querySelectorAll<HTMLElement>("[data-z]")];
     let cam = FROM;
-    let van = 0;
     let first = true;
     let frame = 0;
     let shownStop = 0;
@@ -152,7 +230,6 @@ export function ZadWalk() {
       const calm = motionOff();
       const at = stopsNow();
       const box = walk.current!.getBoundingClientRect();
-      const top = el.offsetTop + parseFloat(getComputedStyle(root.current!).paddingTop);
       const run = box.height - el.offsetHeight;
       const t = clamp((parseFloat(getComputedStyle(el).top) - box.top) / run, 0, 1);
       let goal = FROM + t * (TO - FROM);
@@ -184,16 +261,6 @@ export function ZadWalk() {
         setOpen(null);
       }
 
-      // The van drives while its street is held on screen.
-      const road = delivery.current!;
-      const street = road.firstElementChild as HTMLElement;
-      const roadBox = road.getBoundingClientRect();
-      const r = clamp((top - roadBox.top) / Math.max(1, road.offsetHeight - street.offsetHeight), 0, 1);
-      const drive = calm ? 1 : r;
-      van += (drive - van) * ease;
-      if (Math.abs(drive - van) < 0.0005) van = drive;
-      road.style.setProperty("--t", van.toFixed(4));
-
       const till = checkout.current!.getBoundingClientRect();
       const atTill = till.top < innerHeight * 0.55 && till.bottom > innerHeight * 0.45;
       const inStore = till.top >= innerHeight * 0.55 && box.bottom > 0;
@@ -202,7 +269,7 @@ export function ZadWalk() {
       store.level("wheels", inStore ? Math.min(0.35, speed * 0.3) : 0, 0.12);
 
       first = false;
-      if (cam !== goal || van !== drive) frame = requestAnimationFrame(tick);
+      if (cam !== goal) frame = requestAnimationFrame(tick);
       else was = 0;
     };
     const ask = () => {
@@ -472,30 +539,7 @@ export function ZadWalk() {
         </div>
       </section>
 
-      <section className="zd-delivery" ref={delivery} aria-labelledby="zd-delivery-title">
-        <div className="zd-street">
-          <img className="zd-city" src={src("x-street")} alt="" loading="lazy" />
-          <header>
-            <h2 id="zd-delivery-title">Your order is on its way</h2>
-            <p>It left on 29 October 2025, with six stops to make.</p>
-          </header>
-          <ol>
-            {stops.map((s, i) => (
-              <li key={s.title} style={{ "--i": i } as CSSProperties}>
-                <div>
-                  <h3>{s.title}</h3>
-                  <p className="zd-when">{s.when}</p>
-                  <p className="zd-what">{s.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="zd-van" aria-hidden="true">
-            <img src={src("x-van")} alt="" loading="lazy" />
-            <img src={src("logo-white")} alt="" loading="lazy" />
-          </div>
-        </div>
-      </section>
+      <Delivery />
 
       <section className="zd-end" aria-labelledby="zd-end-title">
         <h2 id="zd-end-title">Delivered by seven people at UXAWY</h2>

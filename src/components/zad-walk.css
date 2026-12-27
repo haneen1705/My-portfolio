@@ -718,9 +718,9 @@
 }
 
 /* ---------- The delivery ---------- */
+/* A little taller than the screen, so the street holds still for the drive. */
 .zd-delivery {
-  --t: 0;
-  height: 260vh;
+  height: 190vh;
 }
 .zd-street {
   --u: calc(100cqh / 636);
@@ -768,17 +768,33 @@
   flex: 1;
   width: 8px;
   background: var(--ink);
+  transform-origin: 50% 100%;
+}
+/* The van needs 0.9s to a stop; the post and its sign go up as it pulls in. */
+.zd-street li[data-up="false"]::after {
+  transform: scaleY(0);
+}
+.zd-street li[data-up="false"] div {
+  opacity: 0;
+  transform: translateY(40px) scale(0.6);
+}
+.zd-street li[data-up="true"]::after {
+  transition: transform 0.25s ease-out 0.65s;
+}
+.zd-street li[data-up="true"] div {
+  transition:
+    transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.8s,
+    opacity 0.15s 0.8s;
 }
 .zd-street li div {
-  /* White until the van reaches the sign, yellow after. */
-  --on: clamp(0%, (var(--t) * 7 - var(--i) - 0.4) * 400%, 100%);
   box-sizing: border-box;
   width: 100%;
   min-height: calc(200 * var(--u));
   padding: calc(14 * var(--u)) clamp(8px, 1.1cqw, 22px);
   border: 4px solid var(--ink);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--yellow) var(--on), #fff);
+  background: var(--yellow);
+  transform-origin: 50% 100%;
   line-height: 1.35;
 }
 .zd-street h3 {
@@ -793,10 +809,40 @@
   font-size: clamp(13px, 1.15cqw, 22px);
 }
 .zd-van {
+  --w: calc(290 * var(--u));
+  /* Under the middle of each sign, and never past the edge. */
+  --x: min(10.25cqw + 15.9cqw * var(--n) - var(--w) / 2, 100cqw - var(--w) - 8px);
   position: absolute;
+  left: 0;
   bottom: calc(26 * var(--u));
-  left: calc(var(--t) * 100cqw - var(--t) * 290 * var(--u) - (1 - var(--t)) * 120 * var(--u));
-  width: calc(290 * var(--u));
+  width: var(--w);
+  transform: translateX(var(--x));
+  transition: transform 0.9s cubic-bezier(0.45, 0.05, 0.3, 1);
+}
+.zd-van[data-away] {
+  transform: translateX(-110%);
+  transition: none;
+}
+.zd-van[data-driving]:not([data-away]) > div {
+  animation: zd-ride 0.9s ease-in-out;
+}
+/* Leans back to set off, dips its nose to stop. */
+@keyframes zd-ride {
+  15% {
+    transform: rotate(-1.6deg);
+  }
+  35% {
+    transform: translateY(-2%);
+  }
+  50% {
+    transform: none;
+  }
+  65% {
+    transform: translateY(-2%);
+  }
+  88% {
+    transform: rotate(1.8deg);
+  }
 }
 .zd-van img {
   width: 100%;
@@ -807,6 +853,16 @@
   left: 14%;
   top: 22%;
   width: 31%;
+}
+.zd-again {
+  position: absolute;
+  left: 32px;
+  bottom: 26px;
+  transition: opacity 0.3s;
+}
+.zd-again[data-ready="false"] {
+  visibility: hidden;
+  opacity: 0;
 }
 
 /* ---------- Delivered ---------- */
@@ -1029,12 +1085,17 @@
   }
   .zd-van {
     bottom: calc(14 * var(--u));
-    left: calc(var(--t) * 100cqw - var(--t) * 230 * var(--u) - (1 - var(--t)) * 60 * var(--u));
-    width: calc(222 * var(--u));
+    --w: calc(222 * var(--u));
+    --x: calc((100cqw - var(--w) - 12px) * var(--n) / 5);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .zd :is(.zd-street li, .zd-street li div, .zd-van, .zd-van > div),
+  .zd-street li::after {
+    animation: none !important;
+    transition: none !important;
+  }
   .zd :is(.zd-panel, .zd-shopper span, .zd-good) {
     animation: none;
     transition: none;
@@ -1062,4 +1123,9 @@ html[data-motion="off"] .zd :is(.zd-panel, .zd-shopper span, .zd-good) {
   .zd-street li div {
     min-height: 0;
   }
+}
+html[data-motion="off"] .zd-street :is(li, li div, .zd-van, .zd-van > div),
+html[data-motion="off"] .zd-street li::after {
+  animation: none !important;
+  transition: none !important;
 }
