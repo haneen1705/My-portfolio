@@ -66,7 +66,12 @@ export const MANGA_EFFECTS = [
   "brawl",
   "bonk",
   "piano",
-  "meow",
+  "meow1",
+  "meow2",
+  "meow3",
+  "purr",
+  "flirty",
+  "slurp",
 ] as const;
 export type MangaEffect = (typeof MANGA_EFFECTS)[number];
 
@@ -145,7 +150,7 @@ export const mangaScenes: Scene[] = [
     ],
     beats: [
       { panel: 0, music: "sneak", sound: ["slam"] },
-      { bubble: 0, sound: ["pop"], hold: 1500 },
+      { bubble: 0, sound: ["pop", "meow1"], hold: 1500 },
       { panel: 1, sound: ["slam"] },
       { bubble: 1, sound: ["pop"], hold: 1300 },
     ],
@@ -205,10 +210,10 @@ export const mangaScenes: Scene[] = [
     ],
     beats: [
       { panel: 0, sound: ["slam"] },
-      { bubble: 0, sound: ["pop"], hold: 1900 },
+      { bubble: 0, sound: ["pop", "meow2"], hold: 1900 },
       { panel: 1, sound: ["slam"] },
       { bubble: 1, sound: ["pop"], hold: 1900 },
-      { bubble: 2, sound: ["pop"], hold: 1600 },
+      { bubble: 2, sound: ["pop", "meow3"], hold: 1600 },
     ],
   },
   {
@@ -374,7 +379,7 @@ export const mangaScenes: Scene[] = [
       },
     ],
     beats: [
-      { panel: 0, music: "soft", hold: 1100 },
+      { panel: 0, music: "soft", sound: ["purr"], hold: 1100 },
       { bubble: 0, sound: ["pop"], hold: 2100 },
       { bubble: 1, sound: ["piano"], hold: 1700 },
     ],
@@ -418,9 +423,9 @@ export const mangaScenes: Scene[] = [
       },
     ],
     beats: [
-      { panel: 0, sound: ["slam"], hold: 500 },
+      { panel: 0, sound: ["slam", "flirty"], hold: 500 },
       { bubble: 0, sound: ["pop"], hold: 1700 },
-      { bubble: 1, sound: ["meow"], hold: 900 },
+      { bubble: 1, sound: ["pop", "slurp"], hold: 900 },
     ],
   },
 ];

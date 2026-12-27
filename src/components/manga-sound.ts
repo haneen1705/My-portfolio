@@ -21,7 +21,12 @@ const LEVEL: Record<Name, number> = {
   brawl: 0.55,
   bonk: 0.7,
   piano: 0.55,
-  meow: 0.55,
+  meow1: 0.45,
+  meow2: 0.45,
+  meow3: 0.45,
+  purr: 0.6,
+  flirty: 0.4,
+  slurp: 0.5,
 };
 // Never hold the manga back longer than this for its sound.
 const MAX_WAIT = 4000;
