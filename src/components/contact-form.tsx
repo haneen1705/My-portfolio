@@ -20,7 +20,7 @@ type Errors = Partial<Record<ContactField, string>>;
 
 const fieldId = (field: ContactField) => `contact-${field}`;
 
-/* The footer's contact form. Fields are checked when you leave them, never
+/* The contact section's form. Fields are checked when you leave them, never
    while you first type, and an error clears as soon as you edit. If sending
    fails, everything typed stays and can go by email or WhatsApp instead. */
 export function ContactForm() {

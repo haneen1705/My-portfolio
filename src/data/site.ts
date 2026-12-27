@@ -1,6 +1,6 @@
 export const site = {
   name: "Haneen Al-Metwally",
-  // Direct email contact (footer, Let's talk button, mobile menu).
+  // Direct email contact (contact section, mobile menu).
   email: "haneenalmetwally.wrk@gmail.com",
   // WhatsApp number in international format, digits only (wa.me link).
   whatsapp: "201554800088",
