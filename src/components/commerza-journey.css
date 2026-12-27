@@ -524,7 +524,8 @@ html[data-motion="off"] .cz-orders li {
     width: 112%;
     max-width: none;
     height: auto;
-    margin: 28px 0 0 -12%;
+    /* The tablet fills the left four fifths of the picture: this centres it. */
+    margin: 28px 0 0 5%;
   }
 
   /* The title alone stays pinned, so the tiles keep the screen. */
