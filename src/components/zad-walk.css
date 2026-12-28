@@ -7,6 +7,14 @@
   --ink: #10241d;
   --soft: #43584f;
   --top: 104px;
+  /* Phone browsers fold their toolbars away on scroll. Scenes are painted for the
+     tall window (--tall) but laid out for the short one (--sh), so nothing jumps
+     and no gap opens below. --low is the difference; --fold is how much of it a
+     toolbar covers right now. */
+  --sh: calc(100vh - var(--top));
+  --tall: var(--sh);
+  --low: 0px;
+  --fold: 0px;
   overflow: clip;
   padding-top: var(--top);
   background: var(--mint);
@@ -105,6 +113,15 @@
   fill: var(--yellow);
 }
 
+@supports (height: 100dvh) {
+  .zd {
+    --sh: calc(100svh - var(--top));
+    --tall: calc(100lvh - var(--top));
+    --low: calc(100lvh - 100svh);
+    --fold: calc(100lvh - 100dvh);
+  }
+}
+
 /* ---------- The walk ---------- */
 .zd-walk {
   height: 620vh;
@@ -114,7 +131,7 @@
   --bob: 0;
   --in: 0;
   /* One store unit, and half the width of the aisle. */
-  --u: calc(100cqh / 636);
+  --u: calc(var(--sh) / 636);
   --ax: clamp(250 * var(--u), 64cqw, 430 * var(--u));
   --ox: 44%;
   --oy: calc(250 * var(--u));
@@ -122,8 +139,7 @@
   --q: 1;
   position: sticky;
   top: var(--top);
-  height: calc(100vh - var(--top));
-  height: calc(100svh - var(--top));
+  height: var(--tall);
   overflow: hidden;
   overflow: clip;
   background: #2b333c;
@@ -274,7 +290,7 @@
 .zd-shopper {
   position: absolute;
   left: calc(var(--ox) - 168 * var(--u));
-  bottom: calc(8 * var(--u));
+  bottom: calc(8 * var(--u) + var(--low));
   width: calc(246 * var(--u));
   aspect-ratio: 603 / 1200;
   pointer-events: none;
@@ -367,7 +383,7 @@
   z-index: 3;
   left: 32px;
   right: 32px;
-  bottom: 26px;
+  bottom: calc(26px + var(--fold));
   display: flex;
   align-items: center;
   gap: 10px;
@@ -404,7 +420,7 @@
   flex-direction: column;
   box-sizing: border-box;
   width: clamp(376px, 31cqw, 480px);
-  max-height: calc(100cqh - 32px);
+  max-height: calc(var(--sh) - 32px);
   border: 4px solid var(--ink);
   border-radius: 26px;
   background: #fff;
@@ -425,12 +441,12 @@
 .zd-close {
   position: absolute;
   z-index: 1;
-  right: 12px;
-  top: 12px;
+  right: 24px;
+  top: 24px;
   width: 44px;
   height: 44px;
   border: 0;
-  background: var(--mint);
+  background: #fff;
 }
 .zd-read {
   display: grid;
@@ -445,7 +461,7 @@
 .zd-read h2 {
   margin-top: 4px;
   color: var(--ink);
-  font-size: clamp(26px, 5cqh, 34px);
+  font-size: clamp(26px, 0.05 * var(--sh), 34px);
 }
 .zd-read .zd-lead {
   color: var(--ink);
@@ -456,7 +472,7 @@
 .zd-quote,
 .zd-bars,
 .zd-rivals {
-  margin-right: 48px !important;
+  margin-right: 56px !important;
 }
 .zd-quote {
   padding: 14px 18px;
@@ -499,15 +515,17 @@
 }
 .zd-face {
   width: 100%;
-  height: clamp(120px, 30cqh, 250px);
+  height: clamp(120px, 0.3 * var(--sh), 250px);
   border-radius: 20px;
   background: var(--green);
   object-fit: contain;
+  /* The photo ends in a straight cut, so it sits on an edge: the left one, clear of the close button. */
   object-position: 100% 100%;
+  transform: scaleX(-1);
 }
 .zd-phone {
   width: 190px;
-  height: clamp(130px, 32cqh, 330px);
+  height: clamp(130px, 0.32 * var(--sh), 330px);
   margin: 0 auto;
   box-sizing: border-box;
   border: 6px solid var(--ink);
@@ -520,21 +538,22 @@
   height: auto;
 }
 .zd-wide {
-  max-width: calc(100% - 48px);
-  max-height: 34cqh;
+  max-width: calc(100% - 56px);
+  max-height: calc(0.34 * var(--sh));
   border-radius: 18px;
 }
 .zd-tile {
   display: grid;
   place-items: center;
-  height: clamp(110px, 24cqh, 190px);
+  --h: clamp(110px, 0.24 * var(--sh), 190px);
+  height: var(--h);
   border-radius: 20px;
   background: var(--mint);
 }
 .zd-tile img {
   max-width: 62%;
   height: auto;
-  max-height: 78%;
+  max-height: calc(0.82 * var(--h)); /* Safari ignores a percentage here */
   object-fit: contain;
 }
 .zd-night {
@@ -543,8 +562,8 @@
   gap: 8px;
 }
 .zd-night img {
-  max-width: calc(100% - 48px);
-  max-height: 30cqh;
+  max-width: calc(100% - 56px);
+  max-height: calc(0.3 * var(--sh));
 }
 .zd-switch {
   display: flex;
@@ -572,7 +591,6 @@
 
 /* ---------- The checkout ---------- */
 .zd-checkout {
-  --stage: calc(100svh - var(--top));
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
@@ -583,9 +601,10 @@
 .zd-thanks {
   position: sticky;
   top: var(--top);
-  height: var(--stage);
+  height: var(--sh);
 }
 .zd-counter {
+  height: var(--tall);
   grid-area: 1 / 1 / 2 / 3;
   overflow: hidden;
   container-type: size;
@@ -723,11 +742,10 @@
   height: 190vh;
 }
 .zd-street {
-  --u: calc(100cqh / 636);
+  --u: calc(var(--sh) / 636);
   position: sticky;
   top: var(--top);
-  height: calc(100vh - var(--top));
-  height: calc(100svh - var(--top));
+  height: var(--tall);
   overflow: hidden;
   container-type: size;
   background: #5b5450;
@@ -736,7 +754,7 @@
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
+  height: var(--sh);
   object-fit: cover;
   object-position: 50% 100%;
 }
@@ -753,7 +771,7 @@
   left: 3cqw;
   right: 3cqw;
   top: calc(120 * var(--u));
-  bottom: calc(100 * var(--u));
+  bottom: calc(100 * var(--u) + var(--low));
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 1.4cqw;
@@ -814,7 +832,7 @@
   --x: min(10.25cqw + 15.9cqw * var(--n) - var(--w) / 2, 100cqw - var(--w) - 8px);
   position: absolute;
   left: 0;
-  bottom: calc(26 * var(--u));
+  bottom: calc(26 * var(--u) + var(--low));
   width: var(--w);
   transform: translateX(var(--x));
   transition: transform 0.9s cubic-bezier(0.45, 0.05, 0.3, 1);
@@ -857,7 +875,7 @@
 .zd-again {
   position: absolute;
   left: 32px;
-  bottom: 26px;
+  bottom: calc(26px + var(--low));
   transition: opacity 0.3s;
 }
 .zd-again[data-ready="false"] {
@@ -913,7 +931,7 @@
 }
 @media (max-width: 900px) and (orientation: portrait) {
   .zd-stage {
-    --u: calc(100cqh / 772);
+    --u: calc(var(--sh) / 772);
     --ox: 50%;
     --oy: calc(300 * var(--u));
     --q: 2;
@@ -923,7 +941,7 @@
   }
   .zd-shopper {
     left: calc(50% - 60 * var(--u));
-    bottom: max(82px, 76 * var(--u));
+    bottom: calc(max(82px, 76 * var(--u)) + var(--low));
     width: calc(176 * var(--u));
   }
   .zd-board {
@@ -948,7 +966,7 @@
   .zd-bar {
     left: 12px;
     right: 12px;
-    bottom: 14px;
+    bottom: calc(14px + var(--fold));
     gap: 6px;
   }
   .zd-bar .zd-btn {
@@ -967,11 +985,15 @@
     left: 12px;
     right: 12px;
     top: auto;
-    bottom: 12px;
+    bottom: calc(12px + var(--fold));
     width: auto;
     max-width: 560px;
-    max-height: 76cqh;
+    max-height: calc(0.76 * var(--sh));
     margin: 0 auto;
+  }
+  .zd-close {
+    right: 20px;
+    top: 20px;
   }
   .zd-panel > .zd-btn {
     margin: 10px 16px 14px;
@@ -981,13 +1003,13 @@
     padding: 16px 16px 0;
   }
   .zd-phone {
-    height: clamp(120px, 27cqh, 300px);
+    height: clamp(120px, 0.27 * var(--sh), 300px);
   }
   .zd-face {
-    height: clamp(110px, 22cqh, 220px);
+    height: clamp(110px, 0.22 * var(--sh), 220px);
   }
   .zd-night img {
-    max-height: 24cqh;
+    max-height: calc(0.24 * var(--sh));
   }
 
   .zd-checkout {
@@ -1030,10 +1052,10 @@
   }
 
   .zd-street {
-    --u: calc(100cqh / 772);
+    --u: calc(var(--sh) / 772);
   }
   .zd-city {
-    height: 82%;
+    height: calc(0.82 * var(--sh));
   }
   .zd-street header {
     padding: 14px 20px 0;
@@ -1045,7 +1067,8 @@
     left: 16px;
     right: 16px;
     top: 104px;
-    bottom: calc(150 * var(--u));
+    bottom: calc(150 * var(--u) + var(--low));
+    container-type: size;
     max-width: 620px;
     margin: 0 auto;
     grid-template-columns: minmax(0, 1fr);
@@ -1078,13 +1101,13 @@
   .zd-street header p {
     font-size: 15px;
   }
-  @container (max-height: 580px) {
+  @container (max-height: 363px) {
     .zd-street .zd-what {
       display: none;
     }
   }
   .zd-van {
-    bottom: calc(14 * var(--u));
+    bottom: calc(14 * var(--u) + var(--low));
     --w: calc(222 * var(--u));
     --x: calc((100cqw - var(--w) - 12px) * var(--n) / 5);
   }
