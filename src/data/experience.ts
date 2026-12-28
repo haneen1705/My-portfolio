@@ -24,7 +24,6 @@ export const EXPERIENCE: Experience[] = [
     summary:
       "Designing interfaces for Orpeaks clients, plus their social media and branding, from the first concept to what goes live.",
     links: [
-      { label: "teyra.co", href: "https://teyra.co/" },
       { label: "kwn.tax", href: "https://kwn.tax/" },
       { label: "Al Khaleej Gate", href: "https://www.instagram.com/alkhaleejgate25/" },
     ],
