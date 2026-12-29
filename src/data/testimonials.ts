@@ -1,6 +1,8 @@
 /* LinkedIn recommendations for the home page "words from the people"
    section, one short paragraph from each, copied word for word from her LinkedIn
    (Received tab, Dec 2026); she asked for just a short paragraph of each.
+   Hassan Magdy's text came from Haneen directly, in full, and
+   so did the title line.
    Titles are the first parts of each person's LinkedIn headline. The section
    hides itself if this list is empty. */
 
@@ -19,6 +21,15 @@ export type Testimonial = {
 };
 
 export const TESTIMONIALS: Testimonial[] = [
+  {
+    name: "Hassan Magdy",
+    title: "UX/UI Designer · 3+ years across SaaS, ERP systems, travel and tourism, real estate and e-commerce",
+    relation: "Haneen’s mentor",
+    link: "https://hassan-magdy-portfolio.vercel.app/",
+    quote: [
+      "Haneen is one of the most talented designers I know, and I’m really happy our paths crossed. I’m always learning from her, from the creativity in her ideas to the way she organizes them and brings them to life. She’s a true artist with an analytical mind. For her, design is about solving the problem first, and the screens come after. You can see how much she loves what she does in every detail of her work. I’m so proud to know someone like Haneen.",
+    ],
+  },
   {
     name: "Musaab Ameen",
     title: "Owner and CEO of ORPEAKS · Co-founder - Executive manager at Barsbay IO",
