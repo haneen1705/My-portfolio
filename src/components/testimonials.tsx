@@ -24,6 +24,9 @@ function initials(name: string) {
     .join("");
 }
 
+/* Longer quotes are set a little smaller so the whole text fits the card. */
+const quoteClass = (quote: string[]) => (quote.join(" ").length > 320 ? "is-long" : undefined);
+
 export function Testimonials() {
   const n = TESTIMONIALS.length;
   const [active, setActive] = useState(0);
@@ -208,7 +211,7 @@ export function Testimonials() {
             <div key={t.name} className="words-sizer-card">
               <div className="words-face" />
               <div className="words-body">
-                <blockquote>
+                <blockquote className={quoteClass(t.quote)}>
                   {t.quote.map((para, k) => (
                     <p key={k}>“{para}”</p>
                   ))}
@@ -243,7 +246,7 @@ export function Testimonials() {
               onPointerLeave={onCardLeave}
             >
               <div className="words-body">
-                <blockquote>
+                <blockquote className={quoteClass(t.quote)}>
                   {t.quote.map((para, k) => (
                     <p key={k}>
                       {k === 0 && "“"}
