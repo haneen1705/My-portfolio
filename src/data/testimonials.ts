@@ -1,8 +1,8 @@
 /* LinkedIn recommendations for the home page "words from the people"
    section, one short paragraph from each, copied word for word from her LinkedIn
    (Received tab, Dec 2026); she asked for just a short paragraph of each.
-   Hassan Magdy's text came from Haneen directly, in full, and
-   so did the title line.
+   Hassan Magdy's text and title came from Haneen directly, in full.
+   Samar Ayman's is her full text as Haneen sent it.
    Titles are the first parts of each person's LinkedIn headline. The section
    hides itself if this list is empty. */
 
@@ -21,6 +21,15 @@ export type Testimonial = {
 };
 
 export const TESTIMONIALS: Testimonial[] = [
+  {
+    name: "Samar Ayman",
+    title: "UX/UI Designer · Turning ideas into intuitive digital experiences",
+    relation: "Mentored by Haneen · Dec 2026",
+    link: "https://www.linkedin.com/in/samar-ayman",
+    quote: [
+      "Haneen was one of the people who made my start in UI/UX design a lot easier. She was always supportive, helpful, and happy to share what she knows. She’s genuinely talented, creative, and such a lovely person to work with. She made a real difference in my journey, and I’ll always appreciate that.",
+    ],
+  },
   {
     name: "Hassan Magdy",
     title: "UX/UI Designer · 3+ years across SaaS, ERP systems, travel and tourism, real estate and e-commerce",
