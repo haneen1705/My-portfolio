@@ -3,6 +3,7 @@
    (Received tab, Dec 2026); she asked for just a short paragraph of each.
    Hassan Magdy's text and title came from Haneen directly, in full.
    Samar Ayman's is her full text as Haneen sent it.
+   Rawan Rakha's is a short part of a longer recommendation (Haneen's ask).
    Titles are the first parts of each person's LinkedIn headline. The section
    hides itself if this list is empty.
    Order: Musaab Ameen stays first (Haneen's current boss), then newest first. */
@@ -29,6 +30,15 @@ export const TESTIMONIALS: Testimonial[] = [
     link: "https://musaabgaafar.com/",
     quote: [
       "We’ve had the pleasure of working with Haneen, and we’ve been genuinely impressed by the quality of her work. As a UI/UX designer, she is highly creative and consistently delivers excellent work.",
+    ],
+  },
+  {
+    name: "Rawan Rakha",
+    title: "Computer Science Student · UI/UX designer @RakTech Sports",
+    relation: "Mentored by Haneen · Dec 2026",
+    link: "https://www.linkedin.com/in/rawanrakha",
+    quote: [
+      "She was incredibly supportive and generous with her knowledge, always willing to share what she knew and guide others. What makes Haneen stand out is her distinctive way of thinking, her approach to work, and the great energy she brings to it.",
     ],
   },
   {
