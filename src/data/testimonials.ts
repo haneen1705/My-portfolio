@@ -4,7 +4,8 @@
    Hassan Magdy's text and title came from Haneen directly, in full.
    Samar Ayman's is her full text as Haneen sent it.
    Titles are the first parts of each person's LinkedIn headline. The section
-   hides itself if this list is empty. */
+   hides itself if this list is empty.
+   Order: Musaab Ameen stays first (Haneen's current boss), then newest first. */
 
 export type Testimonial = {
   name: string;
@@ -22,6 +23,15 @@ export type Testimonial = {
 
 export const TESTIMONIALS: Testimonial[] = [
   {
+    name: "Musaab Ameen",
+    title: "Owner and CEO of ORPEAKS · Co-founder - Executive manager at Barsbay IO",
+    relation: "Worked with Haneen · Dec 2026",
+    link: "https://musaabgaafar.com/",
+    quote: [
+      "We’ve had the pleasure of working with Haneen, and we’ve been genuinely impressed by the quality of her work. As a UI/UX designer, she is highly creative and consistently delivers excellent work.",
+    ],
+  },
+  {
     name: "Samar Ayman",
     title: "UX/UI Designer · Turning ideas into intuitive digital experiences",
     relation: "Mentored by Haneen · Dec 2026",
@@ -37,15 +47,6 @@ export const TESTIMONIALS: Testimonial[] = [
     link: "https://hassan-magdy-portfolio.vercel.app/",
     quote: [
       "Haneen is one of the most talented designers I know, and I’m really happy our paths crossed. I’m always learning from her, from the creativity in her ideas to the way she organizes them and brings them to life. She’s a true artist with an analytical mind. For her, design is about solving the problem first, and the screens come after. You can see how much she loves what she does in every detail of her work. I’m so proud to know someone like Haneen.",
-    ],
-  },
-  {
-    name: "Musaab Ameen",
-    title: "Owner and CEO of ORPEAKS · Co-founder - Executive manager at Barsbay IO",
-    relation: "Worked with Haneen · Dec 2026",
-    link: "https://musaabgaafar.com/",
-    quote: [
-      "We’ve had the pleasure of working with Haneen, and we’ve been genuinely impressed by the quality of her work. As a UI/UX designer, she is highly creative and consistently delivers excellent work.",
     ],
   },
   {
